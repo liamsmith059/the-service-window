@@ -738,6 +738,12 @@ a { color: inherit; }
   opacity: 0;
 }
 
+/* After the fade the clip is released (hero-video.js drops its sources), so the
+   hidden <video> is taken out of rendering as well and can't stay composited. */
+.hero-media.is-released .hero-video {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-video {
     display: none;
@@ -2237,6 +2243,22 @@ main [id] {
   :root[data-theme="dark"] .lamp-aura,
   :root[data-theme="dark"] .theme-lamp::before {
     animation: none !important;
+  }
+}
+
+/* Touch phones/tablets: the fixed header's backdrop blur re-blurs the playing
+   hero video on every scrolled frame, which makes scrolling choppy on iOS.
+   Once scrolled the header is already ~95% opaque, so drop the blur there and
+   go a touch more solid instead. Only the Archives section pages (the ones with
+   a zoom hero); desktop keeps the blur. */
+@media (hover: none) and (pointer: coarse) {
+  body:has(.hero-media[data-hero-zoom]) .site-header,
+  body:has(.hero-media[data-hero-zoom]) .site-header.is-scrolled {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  body:has(.hero-media[data-hero-zoom]) .site-header.is-scrolled {
+    background: color-mix(in srgb, var(--bg) 97%, transparent);
   }
 }
 
