@@ -689,6 +689,8 @@ a { color: inherit; }
   width: 100%;
 }
 
+/* .page-hero is the still-image Archives hero; same box as the home portrait. */
+.page-hero,
 .tribute-hero {
   position: relative;
   width: 100%;
@@ -716,7 +718,7 @@ a { color: inherit; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 20%;
+  object-position: var(--hero-object-position, 50% 20%);
 }
 
 .hero-video {
@@ -1086,7 +1088,7 @@ a { color: inherit; }
 @media (max-width: 860px) {
   .hero-img,
   .hero-video {
-    object-position: 50% 18%;
+    object-position: var(--hero-object-position, 50% 18%);
   }
   .tribute-identity { width: min(100%, 30rem); }
   .tribute-name { font-size: clamp(2.45rem, 10vw, 3.6rem); }
@@ -1660,6 +1662,17 @@ html.lightbox-open .site-header {
   max-width: 40rem;
   padding-bottom: 0.35rem;
 }
+body.has-hero .library-intro > p:first-child { margin-top: 0; }
+body.has-hero .memory-intro > p:first-child { margin-top: 0; }
+.page-hero .tribute-honours a {
+  color: inherit;
+  text-decoration: none;
+}
+.page-hero .tribute-honours a:hover,
+.page-hero .tribute-honours a:focus-visible {
+  color: #e2c58a;
+}
+
 .library-kicker {
   margin: 0 0 0.7rem;
   font-family: var(--sans);

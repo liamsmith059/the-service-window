@@ -34,10 +34,11 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="../css/styles.css?v=20261202f">
+  <link rel="preload" as="image" href="../images/hub/crate.webp?v=20261202g" imagesrcset="../images/hub/crate-480.webp?v=20261202g 480w, ../images/hub/crate.webp?v=20261202g 678w" imagesizes="100vw" fetchpriority="high">
+  <link rel="stylesheet" href="../css/styles.css?v=20261202g">
 </head>
-<body>
-  <a class="skip" href="#content">Skip to the crate</a>
+<body class="has-hero">
+  <a class="skip" href="#crate">Skip to the crate</a>
   <header class="site-header">
     <div class="wrap header-inner">
       <div class="header-lead">
@@ -170,11 +171,45 @@
   </header>
 
   <main id="content">
-    <article class="library">
+    <!--
+      Archives still hero. Copy this header.page-hero block for another section:
+      swap the hub image, alt, title, kicker, Archives link, and scroll target.
+      Optionally set --hero-object-position if the photograph needs a different crop.
+    -->
+    <header class="page-hero tribute-hero" style="--hero-object-position: 58% 42%;">
+      <div class="hero-media">
+        <img
+          class="hero-img"
+          src="../images/hub/crate.webp?v=20261202g"
+          srcset="../images/hub/crate-480.webp?v=20261202g 480w, ../images/hub/crate.webp?v=20261202g 678w"
+          sizes="100vw"
+          width="678"
+          height="424"
+          decoding="async"
+          fetchpriority="high"
+          alt="Open crates packed with vinyl records, the sleeves standing in close rows."
+        >
+      </div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero-overlay">
+        <div class="wrap hero-inner">
+          <div class="tribute-identity">
+            <h1 class="tribute-name">The Crate</h1>
+            <p class="tribute-role">The sleeves</p>
+            <p class="tribute-honours"><a href="../archives/">The Archives</a></p>
+          </div>
+          <a class="hero-scroll" href="#crate" aria-label="Scroll to the crate">
+            <span class="hero-scroll-label">Begin</span>
+            <svg class="hero-scroll-chevron" viewBox="0 0 18 10" width="18" height="10" aria-hidden="true" focusable="false">
+              <path d="M1.5 1.75 9 8.25l7.5-6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <article class="library" id="crate">
       <header class="library-intro">
-        <p class="section-crumb"><a href="../archives/">The Archives</a></p>
-        <p class="library-kicker">The sleeves</p>
-        <h1>The Crate</h1>
         <p>A partial record of the vinyl Mr. Smithers keeps on the shelf, as opposed to the records he merely mentions at dinner.</p>
       </header>
 
@@ -210,8 +245,8 @@
     </div>
   </footer>
 
-  <script src="../js/nav.js?v=20261202f"></script>
-  <script src="../data/crate.js?v=20261202f"></script>
-  <script src="../js/crate.js?v=20261202f"></script>
+  <script src="../js/nav.js?v=20261202g"></script>
+  <script src="../data/crate.js?v=20261202g"></script>
+  <script src="../js/crate.js?v=20261202g"></script>
 </body>
 </html>
