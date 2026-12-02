@@ -11,7 +11,7 @@ Do not upscale. Quality about 85, LANCZOS. Set `coverWidth` / `coverHeight` on t
 
 Faces, Live Vol. 1, Live in '25, and Harry's House use photographs of the copies he owns. The rest of the catalogue uses square crops of the Discogs cover images.
 
-The Archives tile (`images/hub/crate.webp`, plus 800 and 480 variants) is a composite of three photographed sleeves: *Faces* (Mac Miller), *Harry's House* (Harry Styles), and *Live in '25* (Peach Pit).
+The Archives tile (`images/hub/crate.webp`, plus a 480 variant) is a photograph of open crates of vinyl records, cropped to 16:10. There is no 800 or 1600 file; the source is too small to upscale.
 
 If the composite is remade:
 
