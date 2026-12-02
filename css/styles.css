@@ -2249,16 +2249,17 @@ main [id] {
 /* Touch phones/tablets: the fixed header's backdrop blur re-blurs the playing
    hero video on every scrolled frame, which makes scrolling choppy on iOS.
    Once scrolled the header is already ~95% opaque, so drop the blur there and
-   go a touch more solid instead. Only the Archives section pages (the ones with
-   a zoom hero); desktop keeps the blur. */
+   go a touch more solid (98%) instead. Every page with a hero video (the home page
+   and the Archives section pages, all body.has-hero); desktop keeps the blur.
+   At the top of the page the header is the transparent gradient and has no blur. */
 @media (hover: none) and (pointer: coarse) {
-  body:has(.hero-media[data-hero-zoom]) .site-header,
-  body:has(.hero-media[data-hero-zoom]) .site-header.is-scrolled {
+  body.has-hero .site-header,
+  body.has-hero .site-header.is-scrolled {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
-  body:has(.hero-media[data-hero-zoom]) .site-header.is-scrolled {
-    background: color-mix(in srgb, var(--bg) 97%, transparent);
+  body.has-hero .site-header.is-scrolled {
+    background: color-mix(in srgb, var(--bg) 98%, transparent);
   }
 }
 
