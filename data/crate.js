@@ -7,8 +7,8 @@
  * (user Liamsmith112). Artist-name disambiguators such as
  * "Peach Pit (3)" and "Boogie (26)" are stripped. `year` is the
  * original album year, not the year of a later pressing.
- * Faces (Mac Miller) and Live Vol. 1 (Parcels) are included from
- * his photographs even though they are not on the Discogs list.
+ * Faces, Live Vol. 1, Live in '25, and Harry's House use photographs
+ * of the copies he owns; keep those entries when refreshing from Discogs.
  *
  * To add a record:
  *   1. Append an object to CRATE, in catalogue order (original
@@ -33,6 +33,15 @@
  *   coverAlt, coverWidth, coverHeight
  */
 window.CRATE = [
+  {
+    "slug": "atliens",
+    "artist": "OutKast",
+    "title": "ATLiens",
+    "year": 1996,
+    "coverAlt": "Sleeve for ATLiens by OutKast.",
+    "coverWidth": 480,
+    "coverHeight": 480
+  },
   {
     "slug": "kush-and-oj",
     "artist": "Wiz Khalifa",
@@ -70,6 +79,15 @@ window.CRATE = [
     "coverHeight": 480
   },
   {
+    "slug": "good-kid-maad-city",
+    "artist": "Kendrick Lamar",
+    "title": "Good Kid, M.A.A.D City",
+    "year": 2012,
+    "coverAlt": "Sleeve for Good Kid, M.A.A.D City by Kendrick Lamar.",
+    "coverWidth": 480,
+    "coverHeight": 480
+  },
+  {
     "slug": "kiss-land",
     "artist": "The Weeknd",
     "title": "Kiss Land",
@@ -97,6 +115,15 @@ window.CRATE = [
     "coverHeight": 480
   },
   {
+    "slug": "views",
+    "artist": "Drake",
+    "title": "Views",
+    "year": 2016,
+    "coverAlt": "Sleeve for Views by Drake.",
+    "coverWidth": 480,
+    "coverHeight": 480
+  },
+  {
     "slug": "sweet-fa",
     "artist": "Peach Pit",
     "title": "Sweet F.A.",
@@ -115,11 +142,11 @@ window.CRATE = [
     "coverHeight": 480
   },
   {
-    "slug": "views",
-    "artist": "Drake",
-    "title": "Views",
-    "year": 2016,
-    "coverAlt": "Sleeve for Views by Drake.",
+    "slug": "swimming",
+    "artist": "Mac Miller",
+    "title": "Swimming",
+    "year": 2018,
+    "coverAlt": "Sleeve for Swimming by Mac Miller.",
     "coverWidth": 480,
     "coverHeight": 480
   },
@@ -192,6 +219,33 @@ window.CRATE = [
     "title": "Dawn FM",
     "year": 2022,
     "coverAlt": "Sleeve for Dawn FM by The Weeknd.",
+    "coverWidth": 480,
+    "coverHeight": 480
+  },
+  {
+    "slug": "sunburn",
+    "artist": "Dominic Fike",
+    "title": "Sunburn",
+    "year": 2023,
+    "coverAlt": "Sleeve for Sunburn by Dominic Fike.",
+    "coverWidth": 480,
+    "coverHeight": 480
+  },
+  {
+    "slug": "utopia",
+    "artist": "Travis Scott",
+    "title": "Utopia",
+    "year": 2023,
+    "coverAlt": "Sleeve for Utopia by Travis Scott.",
+    "coverWidth": 480,
+    "coverHeight": 480
+  },
+  {
+    "slug": "the-death-of-slim-shady",
+    "artist": "Eminem",
+    "title": "The Death of Slim Shady (Coup de Grâce)",
+    "year": 2024,
+    "coverAlt": "Sleeve for The Death of Slim Shady (Coup de Grâce) by Eminem.",
     "coverWidth": 480,
     "coverHeight": 480
   },
