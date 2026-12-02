@@ -1572,7 +1572,15 @@ html.lightbox-open .site-header {
   height: auto;
   max-height: 62vh;
   object-fit: contain;
-  background: #111;
+  background: transparent;
+  box-shadow:
+    0 0.2rem 0.45rem rgba(28, 20, 12, 0.12),
+    0 0.7rem 1.6rem rgba(28, 20, 12, 0.18);
+}
+:root[data-theme="dark"] .lightbox-figure img {
+  box-shadow:
+    0 0.2rem 0.45rem rgba(0, 0, 0, 0.4),
+    0 0.8rem 1.8rem rgba(0, 0, 0, 0.5);
 }
 .lightbox-figure h3 {
   margin-top: 0.9rem;
@@ -3068,53 +3076,95 @@ a.bento-card:hover .bento-type { transform: scale(1.03); }
   opacity: 0.75;
 }
 
-.memories-timeline {
-  margin-top: 2.4rem;
-  display: grid;
-  gap: 2.4rem;
+/* Memories: scattered pairs of physical prints on the ordinary site background. */
+.memory-album {
+  width: min(72rem, calc(100% - 2.5rem));
+  margin: 0 auto;
+  padding: clamp(2.25rem, 5vw, 4rem) 0 2.6rem;
 }
-.memory-year {
-  position: relative;
-  padding-left: 1.35rem;
+
+.memory-intro {
+  max-width: 36rem;
+  margin: 0 auto 2.75rem;
+  padding: 0;
+  text-align: center;
 }
-.memory-year::before {
-  content: "";
-  position: absolute;
-  top: 0.55rem;
-  bottom: 0;
-  left: 0.15rem;
-  width: 1px;
-  background: var(--line);
+.memory-intro .library-kicker {
+  margin-bottom: 0.85rem;
 }
-.memory-year-label {
-  position: relative;
-  margin: 0 0 1.15rem;
+.memory-intro h1 {
   font-family: var(--serif);
   font-weight: 500;
-  font-size: clamp(1.6rem, 3vw, 2.15rem);
-  letter-spacing: -0.03em;
-  line-height: 1;
+  font-size: clamp(2.6rem, 5vw, 4.2rem);
+  letter-spacing: -0.04em;
+  line-height: 0.95;
   color: var(--ink);
 }
-.memory-year-label::before {
-  content: "";
-  position: absolute;
-  top: 0.55rem;
-  left: -1.28rem;
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 50%;
-  background: var(--bg);
-  box-shadow: 0 0 0 1px var(--gold);
+.memory-intro p {
+  margin-top: 1rem;
+  color: var(--ink-soft);
+  font-size: 1.08rem;
+  line-height: 1.7;
 }
-.memory-grid {
+
+.memory-empty {
+  max-width: 36rem;
+  margin: 0 auto 1.5rem;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.memory-board {
+  position: relative;
+  width: 100%;
+  min-height: 16rem;
+}
+
+.memory-collage {
   list-style: none;
+  position: relative;
+  width: 100%;
+  height: 100%;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
-  gap: 0.9rem;
 }
+
+.memory-pin {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  transform: rotate(var(--tilt, -1.2deg));
+  transform-origin: 50% 0.65rem;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: var(--z, 1);
+}
+
+.memory-fastener {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  top: -0.55rem;
+  left: 50%;
+  width: 2.85rem;
+  height: 1.15rem;
+  margin-left: -1.425rem;
+  background: rgba(232, 214, 160, 0.58);
+  box-shadow: 0 1px 1px rgba(40, 24, 8, 0.12);
+  transform: rotate(-3deg);
+}
+.memory-pin:nth-child(2n) .memory-fastener {
+  transform: rotate(4deg);
+  margin-left: -1.1rem;
+}
+.memory-pin:nth-child(3n) .memory-fastener {
+  transform: rotate(-6deg);
+  left: 44%;
+}
+:root[data-theme="dark"] .memory-fastener {
+  background: rgba(196, 176, 120, 0.42);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
 .memory-card {
   appearance: none;
   display: flex;
@@ -3130,40 +3180,66 @@ a.bento-card:hover .bento-type { transform: scale(1.03); }
   cursor: pointer;
   min-width: 0;
 }
+
+/* Prints already include their own paper border; do not add a frame or crop. */
 .memory-shot {
   position: relative;
   display: block;
-  aspect-ratio: 1;
-  overflow: hidden;
-  background: var(--shot);
-  border: 1px solid var(--line);
+  overflow: visible;
+  background: none;
 }
 .memory-shot img {
-  position: absolute;
-  inset: 0;
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  height: auto;
+  object-fit: contain;
+  box-shadow:
+    0 0.15rem 0.35rem rgba(28, 20, 12, 0.16),
+    0 0.7rem 1.45rem rgba(28, 20, 12, 0.16);
+  transition: box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.memory-card:hover .memory-shot img,
-.memory-card:focus-visible .memory-shot img { transform: scale(1.03); }
-.memory-card:focus-visible .memory-shot {
+:root[data-theme="dark"] .memory-shot img {
+  box-shadow:
+    0 0.2rem 0.45rem rgba(0, 0, 0, 0.45),
+    0 0.85rem 1.8rem rgba(0, 0, 0, 0.55);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .memory-pin:hover {
+    transform: rotate(0deg) translateY(-0.55rem) scale(1.045);
+    z-index: 30;
+  }
+  .memory-pin:hover .memory-shot img {
+    box-shadow:
+      0 0.35rem 0.6rem rgba(28, 20, 12, 0.18),
+      0 1.15rem 2rem rgba(28, 20, 12, 0.22);
+  }
+  :root[data-theme="dark"] .memory-pin:hover .memory-shot img {
+    box-shadow:
+      0 0.35rem 0.65rem rgba(0, 0, 0, 0.5),
+      0 1.25rem 2.15rem rgba(0, 0, 0, 0.62);
+  }
+}
+.memory-pin:focus-within,
+.memory-pin:active {
+  transform: rotate(0deg) translateY(-0.55rem) scale(1.045);
+  z-index: 30;
+}
+.memory-card:focus-visible .memory-shot img {
   outline: 2px solid var(--accent-text);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
+
 .memory-meta {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
   min-width: 0;
-  padding: 0.55rem 0.05rem 0.15rem;
+  padding: 0.45rem 0.15rem 0.05rem;
 }
 .memory-date {
   font-family: var(--sans);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -3178,11 +3254,67 @@ a.bento-card:hover .bento-type { transform: scale(1.03); }
   overflow-wrap: anywhere;
 }
 
+/* Lightbox: a larger print in a dimmed room, not a document panel. */
+body.memories-page .lightbox {
+  background: rgba(14, 10, 8, 0.92);
+}
+body.memories-page .lightbox::backdrop {
+  background: rgba(14, 10, 8, 0.92);
+}
+body.memories-page .lightbox-panel {
+  width: min(58rem, 100%);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+  max-height: calc(100dvh - 1.5rem);
+}
+body.memories-page .lightbox-bar {
+  background: transparent;
+  border: 0;
+  justify-content: center;
+  gap: 0.6rem;
+  position: static;
+}
+body.memories-page .lightbox-nav,
+body.memories-page .lightbox-close {
+  border-color: rgba(243, 234, 216, 0.45);
+  color: #f3ead8;
+  background: rgba(20, 14, 10, 0.35);
+}
+body.memories-page .lightbox-nav:hover,
+body.memories-page .lightbox-close:hover {
+  border-color: #f3ead8;
+  color: #f3ead8;
+}
+body.memories-page .lightbox-figure { margin: 0; padding: 0.35rem 0 0; }
+body.memories-page .lightbox-figure img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 78vh;
+  margin: 0 auto;
+  box-shadow:
+    0 0.35rem 0.8rem rgba(0, 0, 0, 0.4),
+    0 1.4rem 2.8rem rgba(0, 0, 0, 0.5);
+}
+body.memories-page .lightbox-figure h3,
+body.memories-page .lightbox-figure p {
+  color: #f3ead8;
+  text-align: center;
+}
+
 @media (max-width: 680px) {
-  .memory-year { padding-left: 1.15rem; }
-  .memory-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
+  .memory-album { width: min(72rem, calc(100% - 1.5rem)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .memory-pin,
+  .memory-shot img { transition: none; }
+  .memory-pin:hover,
+  .memory-pin:focus-within,
+  .memory-pin:active {
+    transform: rotate(0deg);
   }
 }
 

@@ -1,10 +1,13 @@
 (function () {
   var items = Array.isArray(window.MEMORIES) ? window.MEMORIES : [];
-  var ASSET_VERSION = "20261202e";
+  var ASSET_VERSION = "20261202f";
   var MONTHS = [
     "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December"
   ];
+  var DEFAULT_TILTS = [-2.6, 2.15, -1.35, 1.9, -2.2, 1.15, -0.85, 2.45, -1.7, 0.9, -2.05, 1.55];
+  var boardEl = null;
+  var layoutTimer = 0;
 
   function cacheBust(url) {
     if (!url) return url;
@@ -64,6 +67,15 @@
     return src.replace(/\.webp$/i, "-480.webp");
   }
 
+  function fastenerFor() {
+    return "tape";
+  }
+
+  function tiltFor(entry, index) {
+    if (typeof entry.tilt === "number" && isFinite(entry.tilt)) return entry.tilt;
+    return DEFAULT_TILTS[index % DEFAULT_TILTS.length];
+  }
+
   function prepared() {
     return items.map(function (entry, index) {
       var parsed = parseDate(entry.date);
@@ -85,72 +97,148 @@
     });
   }
 
-  function groupByYear(list) {
-    var groups = [];
-    var map = {};
-    list.forEach(function (item) {
-      var year = item.parsed.year || "Undated";
-      if (!map[year]) {
-        map[year] = { year: year, items: [] };
-        groups.push(map[year]);
-      }
-      map[year].items.push(item);
-    });
-    return groups;
-  }
-
-  function renderCard(item, sizes) {
+  function renderCard(item, sizes, order) {
     var root = assetRoot();
     var src = cacheBust(root + item.src);
     var thumb = cacheBust(root + item.thumb);
     var width = item.entry.width || 1600;
     var height = item.entry.height || 1600;
+    var tilt = tiltFor(item.entry, order);
+    var fastener = fastenerFor();
     var caption = item.caption
       ? '<span class="memory-caption">' + esc(item.caption) + "</span>"
       : "";
+    var meta = (item.label || item.caption)
+      ? '<span class="memory-meta">' +
+          (item.label ? '<time class="memory-date" datetime="' + esc(item.parsed.raw) + '">' + esc(item.label) + "</time>" : "") +
+          caption +
+        "</span>"
+      : "";
     return (
-      '<li>' +
+      '<li class="memory-pin" data-fastener="' + esc(fastener) + '" data-width="' + width + '" data-height="' + height + '" style="--tilt: ' + tilt + 'deg; --z: ' + (order + 1) + '">' +
+        '<span class="memory-fastener" aria-hidden="true"></span>' +
         '<button type="button" class="memory-card" data-src="' + esc(src) + '" data-alt="' + esc(item.alt) + '" data-title="' + esc(item.label) + '" data-caption="' + esc(item.caption) + '">' +
           '<span class="memory-shot">' +
             '<img src="' + thumb + '" srcset="' + thumb + " 480w, " + src + " " + width + 'w" sizes="' + sizes + '" width="' + width + '" height="' + height + '" alt="' + esc(item.alt) + '" loading="lazy" decoding="async">' +
           "</span>" +
-          '<span class="memory-meta">' +
-            (item.label ? '<time class="memory-date" datetime="' + esc(item.parsed.raw) + '">' + esc(item.label) + "</time>" : "") +
-            caption +
-          "</span>" +
+          meta +
         "</button>" +
       "</li>"
     );
   }
 
+  function layoutBoard() {
+    if (!boardEl) return;
+    var pins = Array.prototype.slice.call(boardEl.querySelectorAll(".memory-pin"));
+    if (!pins.length) return;
+
+    var width = boardEl.clientWidth;
+    if (width < 40) return;
+
+    function measure(el, index, baseW, jitter) {
+      var natW = Number(el.getAttribute("data-width")) || 1;
+      var natH = Number(el.getAttribute("data-height")) || 1;
+      var sizeJitter = 1 + ((index % 5) - 2) * jitter;
+      var displayW = Math.min(baseW * sizeJitter, width - 16);
+      return { w: displayW, h: displayW * (natH / natW) };
+    }
+
+    function place(el, x, y, w) {
+      x = Math.max(4, Math.min(width - w - 4, x));
+      y = Math.max(8, y);
+      el.style.width = w + "px";
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+      return y;
+    }
+
+    var stacked = width < 520;
+    var i, size, x, y, nextH;
+
+    if (stacked) {
+      var pad = 10;
+      var yCursor = pad;
+      for (i = 0; i < pins.length; i++) {
+        size = measure(pins[i], i, width * 0.88, 0.02);
+        x = (width - size.w) / 2 + (i % 2 === 0 ? -16 : 18);
+        y = place(pins[i], x, yCursor, size.w);
+        yCursor = y + size.h - 14;
+      }
+      nextH = Math.ceil(yCursor + 36) + "px";
+      if (boardEl.style.height !== nextH) boardEl.style.height = nextH;
+      return;
+    }
+
+    var padX = 18;
+    var padY = 10;
+    var inner = width - padX * 2;
+    var colW = inner / 2;
+    var rowY = padY;
+    var rowOverlap = 30;
+
+    for (var r = 0; r * 2 < pins.length; r++) {
+      var dir = r % 2 === 0 ? -1 : 1;
+      var originX = padX + dir * 20;
+      var leftNudgeY = r % 2 === 0 ? 0 : 34;
+      var rightNudgeY = r % 2 === 0 ? 30 : 0;
+      var rowBottom = rowY;
+      var left = pins[r * 2];
+      var right = pins[r * 2 + 1] || null;
+      var ia = r * 2;
+
+      size = measure(left, ia, colW * 1.05, 0.03);
+      x = originX + (colW - size.w) / 2 + ((ia % 7) - 3) * 6;
+      y = place(left, x, rowY + leftNudgeY, size.w);
+      rowBottom = Math.max(rowBottom, y + size.h);
+
+      if (right) {
+        var ib = ia + 1;
+        size = measure(right, ib, colW * 1.05, 0.03);
+        x = originX + colW + (colW - size.w) / 2 + ((ib % 7) - 3) * 6;
+        y = place(right, x, rowY + rightNudgeY, size.w);
+        rowBottom = Math.max(rowBottom, y + size.h);
+      }
+
+      rowY = rowBottom - rowOverlap;
+    }
+
+    nextH = Math.ceil(rowY + rowOverlap + 48) + "px";
+    if (boardEl.style.height !== nextH) boardEl.style.height = nextH;
+  }
+
+  function scheduleLayout() {
+    if (layoutTimer) window.cancelAnimationFrame(layoutTimer);
+    layoutTimer = window.requestAnimationFrame(function () {
+      layoutTimer = 0;
+      layoutBoard();
+    });
+  }
+
   function render() {
-    var rootEl = document.getElementById("memories-timeline");
+    boardEl = document.getElementById("memories-board");
     var emptyEl = document.getElementById("memories-empty");
-    if (!rootEl) return;
+    if (!boardEl) return;
 
     var list = prepared();
     if (!list.length) {
-      rootEl.innerHTML = "";
-      rootEl.setAttribute("hidden", "");
+      boardEl.innerHTML = "";
+      boardEl.setAttribute("hidden", "");
       if (emptyEl) emptyEl.removeAttribute("hidden");
       return;
     }
 
     if (emptyEl) emptyEl.setAttribute("hidden", "");
-    rootEl.removeAttribute("hidden");
+    boardEl.removeAttribute("hidden");
 
-    var sizes = "(max-width: 680px) 46vw, (max-width: 980px) 30vw, 18rem";
-    rootEl.innerHTML = groupByYear(list).map(function (group) {
-      var id = group.year === "Undated" ? "memories-undated" : "memories-" + group.year;
-      var cards = group.items.map(function (item) { return renderCard(item, sizes); }).join("");
-      return (
-        '<section class="memory-year" aria-labelledby="' + id + '">' +
-          '<h2 class="memory-year-label" id="' + id + '">' + esc(group.year) + "</h2>" +
-          '<ul class="memory-grid">' + cards + "</ul>" +
-        "</section>"
-      );
-    }).join("");
+    var sizes = "(max-width: 520px) 88vw, 42vw";
+    boardEl.innerHTML = '<ul class="memory-collage" aria-label="Photograph prints">' +
+      list.map(function (item, order) { return renderCard(item, sizes, order); }).join("") +
+      "</ul>";
 
+    scheduleLayout();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(scheduleLayout).catch(function () {});
+    }
     bindLightbox();
   }
 
@@ -171,7 +259,11 @@
       var card = cards[index];
       img.src = card.getAttribute("data-src");
       img.alt = card.getAttribute("data-alt") || "";
-      if (title) title.textContent = card.getAttribute("data-title") || "";
+      if (title) {
+        var heading = card.getAttribute("data-title") || "";
+        title.textContent = heading;
+        title.hidden = !heading;
+      }
       if (bio) {
         var caption = card.getAttribute("data-caption") || "";
         bio.textContent = caption;
@@ -221,6 +313,12 @@
         show(index + 1);
       }
     });
+  }
+
+  window.addEventListener("resize", scheduleLayout);
+  if (typeof ResizeObserver === "function") {
+    var ro = new ResizeObserver(scheduleLayout);
+    if (document.getElementById("memories-board")) ro.observe(document.getElementById("memories-board"));
   }
 
   render();

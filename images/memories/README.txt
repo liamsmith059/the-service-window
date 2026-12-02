@@ -1,9 +1,15 @@
 Photographs for the Memories page.
 
-For each picture, add two WebP files:
+Liam supplies prints already on white photo paper. Do not add a border,
+filter, or frame, and do not upscale.
 
-  images/memories/<name>.webp        long edge about 1600px
-  images/memories/<name>-480.webp    a smaller thumbnail of the same crop
+For each print, add two WebP files:
 
-Then append an entry to data/memories.js. See that file for the fields.
+  images/memories/<name>.webp        long edge about 1600px, or the native
+                                     size if smaller
+  images/memories/<name>-480.webp    a smaller thumbnail, 480px wide
+
+Then append an entry to data/memories.js. Date, caption and tilt are
+optional; omit date and caption rather than inventing either. See that
+file for the fields.
 Do not commit original camera files; they are too large for the repository.
