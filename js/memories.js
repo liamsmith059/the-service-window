@@ -1,6 +1,6 @@
 (function () {
   var items = Array.isArray(window.MEMORIES) ? window.MEMORIES : [];
-  var ASSET_VERSION = "20261202k";
+  var ASSET_VERSION = "20261202l";
   var MONTHS = [
     "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December"
