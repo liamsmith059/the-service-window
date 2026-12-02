@@ -3487,7 +3487,7 @@ body.memories-page .lightbox-figure p {
   border-radius: 3px;
 }
 
-/* The Cellar Door: tall can cutouts (and the remaining square Junction label). */
+/* The Cellar Door: tall can cutouts. */
 .book-card--pour {
   grid-template-columns: 6.25rem minmax(0, 1fr);
   gap: 1.25rem 1.45rem;
