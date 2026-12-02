@@ -3528,3 +3528,16 @@ body.memories-page .lightbox-figure p {
   }
   .book-cover--label { width: 5.5rem; }
 }
+
+.pour-summary {
+  margin-top: 0.85rem;
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  font-style: normal;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.book-card--pour .book-review {
+  margin-top: 0.65rem;
+}
+
