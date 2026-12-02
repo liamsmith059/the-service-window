@@ -14,3 +14,15 @@ These files are used only on the home-page directory (the bento under the portra
 - `crate.webp` / `crate-480.webp` — a 16:10 crop of open crates of vinyl records. Used on the Archives directory. The source is 678×452, so the largest file is the native crop at 678×424; there is no 800 or 1600 variant, to avoid upscaling.
 - `cellar-door.webp` / `cellar-door-800.webp` / `cellar-door-480.webp` — a 16:10 crop of a wine cellar seen through glass doors, centred on the barrels and the backlit onyx wall. Used on the Archives directory for The Cellar Door. The largest file is 1077×673, the native size of the crop (not upscaled).
 - `memories.webp` / `memories-800.webp` / `memories-480.webp` — a 16:10 crop of scattered vintage photo prints on a table. Used on the home-page Memories card. The largest file is 922×576, the native size of the crop (not upscaled).
+
+## Archives section hero clips
+
+Each Archives section page (Library, Screening Room, Crate, Podcasts, Cellar Door, Memories) has a single slow, eased 8 second zoom of about 1.12x (plus a half second hold) that ends and stays on a still. It never zooms in and back out. Direction alternates by section: Library out, Screening Room in, Crate out, Podcasts in, Cellar Door out, Memories in. "Out" starts zoomed in and finishes on the full frame; "in" starts on the full frame and finishes zoomed in. Zoom is anchored on each page's `--hero-object-position`.
+
+Per section `<name>`:
+
+- `<name>-hero.mp4` (1920×1080 H.264 High, 24 fps, no audio, faststart), `<name>-hero-mobile.mp4` (960×540 H.264 Main, used at 860px and under) and `<name>-hero.webm` (1280×720 VP9). The CRF was raised from 24 only as far as needed to keep the desktop file under about 3 MB.
+- `<name>-hero.webp` / `<name>-hero-960.webp`: the clip's final frame, the still that remains once playback ends.
+- `<name>-hero-start.webp`: the first frame, used as the video poster so there is no jump when playback starts.
+
+The frames are cut from a Real-ESRGAN x4plus upscale of the best source (about 2560px wide), then resampled exactly per frame, not AI-generated video. Crate and Memories were blended with the plain enlargement (55% and 65% upscale) because the pure upscale looked painterly; Cellar Door's source (a 1429×673 render) was upscaled from the same crop the page used. Playback and the fall-back to the still are in `js/hero-video.js`; reduced-motion visitors only see the still. The Archives grid keeps using the lighter tile files above, unchanged.
