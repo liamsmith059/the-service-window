@@ -28,8 +28,8 @@
  *   episodes      episode count, for television
  *   genres        short genre tags
  *   rating        Liam's score out of 10; omit if he has not rated it
- *   ratingNote    a non-numeric rating label (used for Red Dragon)
- *   unfinished    true if he has not finished it (The House)
+ *   ratingNote    a non-numeric rating label, if he rated it without a number
+ *   unfinished    true if he has not finished it
  *   quote         memorable quote, shown as a pull-quote
  *   review        his review, verbatim; omit if he did not write one
  *   posterAlt, posterWidth, posterHeight
@@ -119,7 +119,7 @@ window.SCREENINGS = [
       "Thriller",
       "Horror"
     ],
-    "ratingNote": "Five stars",
+    "rating": 10.0,
     "posterAlt": "Official theatrical poster for Red Dragon (2002).",
     "posterWidth": 480,
     "posterHeight": 720
@@ -296,7 +296,7 @@ window.SCREENINGS = [
       "Drama",
       "Horror"
     ],
-    "unfinished": true,
+    "rating": 8.0,
     "posterAlt": "Official poster for The House (2022), the Netflix stop-motion anthology.",
     "posterWidth": 480,
     "posterHeight": 720
@@ -346,6 +346,7 @@ window.SCREENINGS = [
     "genres": [
       "Drama"
     ],
+    "rating": 8.0,
     "review": "Beautiful movie. Was very slow but it really set the stage for the point it was trying to make.",
     "posterAlt": "Official theatrical poster for Aftersun (2022).",
     "posterWidth": 480,
@@ -434,6 +435,7 @@ window.SCREENINGS = [
       "Science Fiction",
       "Drama"
     ],
+    "rating": 8.0,
     "posterAlt": "Official theatrical poster for Close Encounters of the Third Kind (1977).",
     "posterWidth": 480,
     "posterHeight": 720
@@ -516,6 +518,7 @@ window.SCREENINGS = [
       "Comedy",
       "Drama"
     ],
+    "rating": 10.0,
     "review": "Really great feel good 80s movie. Brings back memories of high school, university, and life as a young adult navigating the world.",
     "posterAlt": "Official theatrical poster for Fast Times at Ridgemont High (1982).",
     "posterWidth": 480,
@@ -740,6 +743,22 @@ window.SCREENINGS = [
     ],
     "rating": 8.0,
     "posterAlt": "Official theatrical poster for Backrooms (2026).",
+    "posterWidth": 480,
+    "posterHeight": 720
+  },
+  {
+    "slug": "the-perks-of-being-a-wallflower",
+    "type": "film",
+    "title": "The Perks of Being a Wallflower",
+    "year": 2012,
+    "director": "Stephen Chbosky",
+    "runtime": 103,
+    "genres": [
+      "Drama"
+    ],
+    "rating": 8.0,
+    "review": "Just a great movie. Very nostalgic for me.",
+    "posterAlt": "Official theatrical poster for The Perks of Being a Wallflower (2012).",
     "posterWidth": 480,
     "posterHeight": 720
   },
