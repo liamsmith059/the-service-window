@@ -10,6 +10,8 @@ Already in place:
 
 - `larry.webp` / `larry-480.webp` (960px and 480px wide, landscape)
 - `fred.webp` / `fred-480.webp` (960px and 480px wide, portrait)
-- `larry-and-fred.webp` / `larry-and-fred-480.webp` (960px and 480px wide, portrait; the family portrait at the top of the page)
+- `lenny.webp` / `lenny-480.webp` (960px and 480px wide, portrait)
+- `pets-cover.webp` / `pets-cover-960.webp` / `pets-cover-480.webp` (1402px, 960px and 480px wide, landscape; the four-cat group photograph at the top of the page)
+- `larry-and-fred.webp` / `larry-and-fred-480.webp` (960px and 480px wide, portrait; the earlier family portrait, kept on file and no longer used on the page)
 
 Then, in `pets/index.html`, add a card (there is a commented template on the page) and point the `<img>` at those files. Use the photograph’s natural aspect ratio; the frame will follow it, the same way Library covers do. For a pet that has died, add the class `is-memoriam` to the article and an “In memoriam” label.
