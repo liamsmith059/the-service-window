@@ -11,6 +11,7 @@ Already in place:
 - `larry.webp` / `larry-480.webp` (960px and 480px wide, landscape)
 - `fred.webp` / `fred-480.webp` (960px and 480px wide, portrait)
 - `lenny.webp` / `lenny-480.webp` (960px and 480px wide, portrait)
+- `jade.webp` / `jade-480.webp` (960px and 480px wide, nearly square; Jade (Jimmy) in front, with Larry as a kitten behind him)
 - `pets-cover.webp` / `pets-cover-960.webp` / `pets-cover-480.webp` (1402px, 960px and 480px wide, landscape; the four-cat group photograph at the top of the page)
 - `larry-and-fred.webp` / `larry-and-fred-480.webp` (960px and 480px wide, portrait; the earlier family portrait, kept on file and no longer used on the page)
 
