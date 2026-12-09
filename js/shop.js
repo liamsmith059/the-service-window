@@ -260,7 +260,7 @@
       var p = item.product;
       var media = el("a", { class: "shop-card-media", href: item.href, tabindex: "-1", "aria-hidden": "true" }, [
         item.image ? el("img", { class: "shop-card-img", src: imgSrc(item.image), alt: "", width: "800", height: "1000", loading: "lazy", decoding: "async" }) : null,
-        item.soldOut ? el("span", { class: "shop-card-flag", text: "Sold out" }) : (p.compareAt && p.compareAt > p.price ? el("span", { class: "shop-card-flag", text: "Sale" }) : null)
+        item.soldOut ? el("span", { class: "shop-card-flag", text: "Sold out" }) : (p.compareAt && p.compareAt > p.price ? el("span", { class: "shop-card-flag", text: "Sale" }) : (p.badge ? el("span", { class: "shop-card-flag", text: p.badge }) : null))
       ]);
 
       var plus;
@@ -346,7 +346,11 @@
     /* gallery (swaps with the chosen variant) */
     var mainImg = el("img", { class: "shop-main-img", src: "", alt: "", width: "800", height: "1000", decoding: "async" });
     var thumbs = el("ul", { class: "shop-thumbs", "aria-label": "Product pictures" });
-    var galleryBox = el("div", { class: "shop-gallery" }, [el("div", { class: "shop-main" }, [mainImg]), thumbs]);
+    var main = el("div", { class: "shop-main" }, [
+      mainImg,
+      p.badge ? el("span", { class: "shop-card-flag", text: p.badge }) : null
+    ]);
+    var galleryBox = el("div", { class: "shop-gallery" }, [main, thumbs]);
 
     function showImage(img, btn) {
       mainImg.src = imgSrc(img);

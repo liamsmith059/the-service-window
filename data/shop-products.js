@@ -14,6 +14,7 @@
  *                a tasting-notes block under the description.
  *   fineprint    optional line under the description. If omitted, the page uses the
  *                default "ships to nowhere" line.
+ *   badge        optional short label, shown on the grid tile and the product photo.
  *   images       array of { src, alt }. The first is the grid image and the main product image;
  *                the rest become the thumbnails. Paths are from the site root, no leading slash.
  *                To swap a picture, replace the file in images/shop/ or change its src here.
@@ -114,6 +115,33 @@ window.SHOP_PRODUCTS = [
         ]
       }
     ]
+  },
+  {
+    slug: "freedom-buckle",
+    name: "The Freedom Buckle",
+    price: 999.99,
+    badge: "Flagship",
+    summary: "Hand-forged in the fires of liberty. Worn by men who have never once asked for directions.",
+    description: [
+      "Some belt buckles hold up pants. This one holds up a nation. A bald eagle in aviators, wings fully deployed, talons out, gold cross catching the light, a Star-Spangled Banner streaming off its shoulders, and the Rocky Mountains behind it standing at attention.",
+      "Every buckle is plated in real gold, because fake gold is how the other guys do it. Wearing it adds approximately four inches to your height and forty years to your handshake. Side effects include spontaneous fireworks, unprompted eagle screeches when walking into a room, and strangers calling you 'sir' at gas stations."
+    ],
+    details: [],
+    specs: [
+      { label: "Plating", value: "Genuine 24K gold (yes, really)" },
+      { label: "Weight", value: "31 lbs 4 oz (14.2 kg). Belt sold separately; suspenders strongly recommended" },
+      { label: "Dimensions", value: "4.5 in x 3 in of pure freedom" },
+      { label: "Eagle sunglasses", value: "Polarized, UV400" },
+      { label: "Materials", value: "Solid brass core, enamel, liberty" },
+      { label: "Compatible belts", value: "2 in wide minimum, reinforced" },
+      { label: "Origin", value: "Forged on the Fourth of July" },
+      { label: "Warranty", value: "Lifetime (yours or the eagle's, whichever is longer)" }
+    ],
+    fineprint: "Not responsible for metal detectors, airport security, or sudden urges to buy a pickup truck. Do not wear while swimming.",
+    images: [
+      { src: "images/shop/freedom-buckle.webp", alt: "A large gold belt buckle of a bald eagle in aviators, wings spread, wearing a flag and a gold cross, with the Rocky Mountains behind it." }
+    ],
+    options: []
   },
   {
     slug: "bench-warrant-ipa",
