@@ -17,4 +17,4 @@ These files are used only on the home-page directory (the bento under the portra
 
 ## Archives section headers
 
-Each Archives section page (Library, Screening Room, Crate, Podcasts, Cellar Door, Memories) opens on a still photograph: the same enhanced crop as that section's directory tile (`library.webp`, `screening-room.webp`, and so on), full-bleed with `object-fit: cover`. The crop on a tall phone is set with `--hero-object-position` on the header. The home portrait is a separate clip and is not one of these headers. The Archives directory grid uses these same tile files.
+Each Archives section page (Library, Screening Room, Crate, Podcasts, Cellar Door, Memories) opens on a still of the enhanced photograph, not the smaller directory tile. The header files are `<name>-hero.webp` (2400×1350) and `<name>-hero-1280.webp` (1280×720), a 16:9 frame of the 2560px upscale, full-bleed with `object-fit: cover`. The crop on a tall phone is set with `--hero-object-position` on the header. The directory tiles stay on `<name>.webp` and its 800 and 480 variants. The home portrait is a separate clip and is not one of these headers.
