@@ -1,5 +1,5 @@
 (function () {
-  var ASSET_VERSION = "20261209a";
+  var ASSET_VERSION = "20261209b";
 
   function cacheBust(url) {
     if (!url) return url;

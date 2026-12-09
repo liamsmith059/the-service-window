@@ -14,7 +14,11 @@
  *                To swap a picture, replace the file in images/shop/ or change its src here.
  *                Pictures show in an 11:12 frame (about 1000x1090 px is ideal; other shapes are
  *                cropped to fit), so keep the subject near the middle.
- *   hoverImage   optional { src, alt }: a second picture the grid card fades to on hover
+ *   grid         optional "editions": the shop grid shows one tile per value of the Edition
+ *                option (or the first option, if none is named Edition). Each tile uses that
+ *                value's first picture, is named "<product> (<Edition>)", and links to
+ *                /shop/product/?p=<slug>&edition=<edition>. The product page still lets the
+ *                visitor switch editions. Omit this to show one tile for the product.
  *   options      array of { name, values, preselect }. Use [] for a product with nothing to choose
  *                (its "+" on the grid then adds it to the bag straight away). Every option must be
  *                chosen before add to bag; with preselect: true the first value starts chosen.
@@ -51,7 +55,7 @@ window.SHOP_PRODUCTS = [
       { src: "images/shop/lil-wilhelm-figure.webp", alt: "Close-up of the Lil Wilhelm Cowboy figure on its own: curly hair under a brown cowboy hat, camo jacket, white tee and a can of beer." },
       { src: "images/shop/lil-wilhelm-box.webp", alt: "The Lil Wilhelm Cowboy Series 01 box. It shows five modes: Party Mode in sunglasses, Wink Mode, Chill Mode in a camp chair, Back View, and a mystery silhouette marked Rare." }
     ],
-    hoverImage: { src: "images/shop/lil-wilhelm-police.webp", alt: "" },
+    grid: "editions",
     options: [
       {
         name: "Edition",
