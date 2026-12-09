@@ -3,15 +3,15 @@
  * Edit the words here. Set a caption to "" to leave that print without one.
  */
 window.MEMORY_CAPTIONS = {
-  "barbershop.webp": "A man dressed as Winston Churchill has the scissors. Liam has the cigar, the cape, and no visible plan to give either up. The Union Jack is supervising from the wall. A glass of whiskey has already chosen a side. The haircut ends when the barber says it ends.",
+  "barbershop.webp": "Winston Churchill insisted on cutting my hair himself, which I allowed, because a man in my position does not argue with a legend who has brought his own scissors. The Union Jack supervised from the wall. A glass of whiskey had already taken my side. I kept the cigar, the cape, and the smile, and I let him keep the trimmings. He called it a trim. I called it a summit, and I was the one sitting down.",
 
-  "spacex-welding.webp": "The visor is up, which is a brave way to weld a rocket and a reliable way to get your face in the picture. SpaceX is on the sleeve. A ship is waiting on the pad. The spark is doing the difficult part. He is doing the smiling.",
+  "spacex-welding.webp": "They asked me to weld the ship, so I flipped the visor up. A closed visor is for people who do not need to be recognized at sunset. SpaceX is on the sleeve, the booster is waiting on the pad, and the spark is doing exactly what I told it to do. I smiled for the photograph because the metal was already listening. If it flies, that seam is mine. If it does not, the sunset was still excellent.",
 
-  "moon-landing.webp": "The flag is planted, and then he sat down, which is the sensible order of business. The suit says NASA. Earth is still up there. He looks as if the commute was worth it.",
+  "moon-landing.webp": "I planted the flag and then I knelt, which is the correct order when you have just personally acquired the Moon. The suit says NASA. Earth is still hanging up there, smaller than the patch on my shoulder and much farther from the decision. The lander can wait. I told Mission Control I would phone when I was done sitting on my property.",
 
-  "nvidia.webp": "Leather jackets, sunglasses, arms folded, and the NVIDIA logo making the introductions. They are standing back to back, which is either a partnership or a polite dispute about who gets the better half of the poster. Both of them seem willing to let the logo decide.",
+  "nvidia.webp": "Jensen Huang and I posed back to back under the NVIDIA logo, leather jackets on, sunglasses on, arms folded, because a partnership of this size should look like a movie poster and also like a polite standoff. He brought the graphics cards. I brought the other jacket. Neither of us unfolded our arms. The logo got to stay in the middle, which was generous of me.",
 
-  "amazon-gym.webp": "Two Amazon shirts, two silver chains, one barbell. One of them is on the bench. The other is spotting, or at least standing in the general neighbourhood of a spot. The lift has the air of something promised in a single careful rep.",
+  "amazon-gym.webp": "Jeff Bezos asked me to spot a single careful rep, so I put on the Amazon shirt, the silver chain, and the expression of a man who has already decided the bar will go up. He took the bench. I was the entire safety system, standing behind the only package in the building that could not be delivered by drone. He finished the lift. I finished the photograph. Somewhere a warehouse updated the tracking to Delivered.",
 
-  "balls-of-fury.webp": "The banner says Balls of Fury. The foam finger says Balls of Fury. The cup says Balls of Fury. He has added a cowboy hat, sunglasses, and a red robe with a dragon on it, in case anyone in the room was still unsure of the occasion."
+  "balls-of-fury.webp": "The banner said Balls of Fury. The foam finger said Balls of Fury. The cup said Balls of Fury. I added the cowboy hat, the sunglasses, the gold chain, and a red robe with a dragon on it, because the arena had not yet been informed that I had arrived. The row beside me was already screaming. I screamed with a beverage, which is louder. Christopher Walken stayed on the banner and let me have the night."
 };
