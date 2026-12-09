@@ -13,5 +13,5 @@ window.MEMORY_CAPTIONS = {
 
   "amazon-gym.webp": "Jeff Bezos asked me to spot a single careful rep, so I put on the Amazon shirt, the silver chain, and the expression of a man who has already decided the bar will go up. He took the bench. I was the entire safety system, standing behind the only package in the building that could not be delivered by drone. He finished the lift. I finished the photograph. Somewhere a warehouse updated the tracking to Delivered.",
 
-  "balls-of-fury.webp": "The banner said Balls of Fury. The foam finger said Balls of Fury. The cup said Balls of Fury. I added the cowboy hat, the sunglasses, the gold chain, and a red robe with a dragon on it, because the arena had not yet been informed that I had arrived. The row beside me was already screaming. I screamed with a beverage, which is louder. Christopher Walken stayed on the banner and let me have the night."
+  "balls-of-fury.webp": "I attended Balls of Fury the only way a man of my standing can: as the main event. I wore the cowboy hat, the sunglasses, the gold chain, and a red robe with a dragon on it, because the arena had not yet been informed that I had arrived. The row beside me was already screaming. I screamed with a beverage, which is louder. Christopher Walken stayed on the banner and let me have the night."
 };

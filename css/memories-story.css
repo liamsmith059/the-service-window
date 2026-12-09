@@ -1,71 +1,11 @@
-@font-face {
-  font-family: "Source Serif 4";
-  src: url("../fonts/source-serif-400.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Source Serif 4";
-  src: url("../fonts/source-serif-400-italic.woff2") format("woff2");
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Source Serif 4";
-  src: url("../fonts/source-serif-600.woff2") format("woff2");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Outfit";
-  src: url("../fonts/outfit-400.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Outfit";
-  src: url("../fonts/outfit-500.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
+/* Full-bleed Memories. The story element is the only scroller. */
 
-:root {
-  color-scheme: dark;
-  --serif: "Source Serif 4", "Iowan Old Style", Palatino, Georgia, serif;
-  --sans: "Outfit", "Avenir Next", "Segoe UI", sans-serif;
-  --ivory: #f7f3ec;
-  --ivory-dim: rgba(247, 243, 236, 0.72);
-  --ink: #120c0e;
-}
-
-*,
-*::before,
-*::after { box-sizing: border-box; }
-
-html {
-  scroll-snap-type: y mandatory;
-  scroll-behavior: smooth;
-}
-
-body {
-  margin: 0;
-  background: var(--ink);
-  color: var(--ivory);
-  font-family: var(--sans);
-}
-
-h2, p { margin: 0; }
-p { text-wrap: pretty; }
-
-:focus { outline: none; }
-:focus-visible {
-  outline: 2px solid rgba(247, 243, 236, 0.85);
-  outline-offset: 3px;
+body.memories-page {
+  height: 100svh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #120c0e;
+  color: #f7f3ec;
 }
 
 .progress {
@@ -73,27 +13,52 @@ p { text-wrap: pretty; }
   top: 0;
   left: 0;
   right: 0;
-  z-index: 5;
+  z-index: 60;
   height: 3px;
   background: rgba(247, 243, 236, 0.16);
+  pointer-events: none;
 }
 
 .progress-bar {
   display: block;
   height: 100%;
   width: 100%;
-  background: var(--ivory);
-  transform: scaleX(0.166);
+  background: #f7f3ec;
+  transform: scaleX(0);
   transform-origin: 0 50%;
+}
+
+.story {
+  height: 100%;
+  height: 100svh;
+  height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: auto;
+  overscroll-behavior-y: contain;
+  background: #120c0e;
+  color: #f7f3ec;
+}
+
+.story > .page-hero,
+.story > .beat,
+.story > .story-end {
+  height: 100%;
+  min-height: 100%;
+  max-height: none;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  overflow: hidden;
+}
+
+.story > .page-hero {
+  min-height: 0;
 }
 
 .beat {
   position: relative;
-  height: 100svh;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-  overflow: hidden;
-  background: var(--ink);
+  background: #120c0e;
 }
 
 .beat-fill {
@@ -101,7 +66,6 @@ p { text-wrap: pretty; }
   inset: -10%;
   z-index: 0;
   overflow: hidden;
-  transform: scale(1.08);
 }
 
 .beat-fill img,
@@ -130,6 +94,12 @@ p { text-wrap: pretty; }
   background: radial-gradient(ellipse at 50% 42%, transparent 42%, rgba(8, 4, 6, 0.38) 100%);
 }
 
+.beat-layout {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
 .beat-layout::after {
   content: "";
   position: absolute;
@@ -140,12 +110,6 @@ p { text-wrap: pretty; }
   z-index: 2;
   pointer-events: none;
   background: linear-gradient(to top, rgba(12, 8, 9, 0.94) 0%, rgba(12, 8, 9, 0.82) 24%, rgba(12, 8, 9, 0.4) 58%, transparent 100%);
-}
-
-.beat-layout {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
 }
 
 .plate-wrap {
@@ -166,8 +130,6 @@ p { text-wrap: pretty; }
   overflow: hidden;
   background: #140e10;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
-  opacity: 0;
-  transform: translateY(16px);
 }
 
 .copy {
@@ -176,11 +138,8 @@ p { text-wrap: pretty; }
   right: 0;
   bottom: 0;
   z-index: 3;
-  width: auto;
   margin: 0;
   padding: 0 1.15rem calc(1.15rem + env(safe-area-inset-bottom));
-  opacity: 0;
-  transform: translateY(10px);
 }
 
 .copy-inner {
@@ -189,49 +148,52 @@ p { text-wrap: pretty; }
 }
 
 .kicker {
+  margin: 0;
+  font-family: var(--sans);
   font-size: 0.68rem;
   font-weight: 500;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--ivory-dim);
+  color: rgba(247, 243, 236, 0.72);
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
 }
 
 .copy h2 {
-  margin-top: 0.35rem;
+  margin: 0.35rem 0 0;
   font-family: var(--serif);
   font-weight: 400;
   font-size: clamp(1.7rem, 6vw, 2.15rem);
   letter-spacing: -0.03em;
   line-height: 1.08;
+  color: #f7f3ec;
   text-shadow: 0 1px 14px rgba(0, 0, 0, 0.4);
 }
 
-.caption {
-  margin-top: 0.55rem;
+.story .caption {
+  margin: 0.55rem 0 0;
   font-family: var(--serif);
   font-size: 0.98rem;
   line-height: 1.45;
-  color: var(--ivory);
+  color: #f7f3ec;
   text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
 }
 
-.beat.is-in .beat-fill {
-  transform: scale(1.02);
+.story-end {
+  display: flex;
+  align-items: flex-end;
+  background: #120c0e;
+  color: #f7f3ec;
 }
 
-.beat.is-in .plate,
-.beat.is-in .copy {
-  opacity: 1;
-  transform: none;
+.story-end.site-footer {
+  width: 100%;
+  margin: 0;
+  border-top-color: rgba(247, 243, 236, 0.22);
+  color: #f7f3ec;
 }
 
-.beat-fill,
-.plate,
-.copy {
-  transition:
-    opacity 700ms ease,
-    transform 900ms cubic-bezier(.16, .8, .24, 1);
+.story-end .footer-link {
+  color: inherit;
 }
 
 @media (min-width: 800px) {
@@ -243,17 +205,15 @@ p { text-wrap: pretty; }
 
   .plate {
     width: min(100%, calc(100svh * var(--ar)));
-    max-height: 100svh;
+    max-height: 100%;
     box-shadow: none;
   }
 
-  .copy {
-    padding: 0 7vw 2.3rem;
-  }
+  .copy { padding: 0 7vw 2.3rem; }
 
   .copy h2 { font-size: clamp(2rem, 3vw, 2.7rem); }
 
-  .caption {
+  .story .caption {
     margin-top: 0.7rem;
     font-size: 1.14rem;
     line-height: 1.5;
@@ -261,13 +221,5 @@ p { text-wrap: pretty; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-
-  .beat-fill,
-  .plate,
-  .copy {
-    transition: none;
-    opacity: 1;
-    transform: none;
-  }
+  .story { scroll-behavior: auto; }
 }

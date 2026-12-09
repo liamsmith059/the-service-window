@@ -34,11 +34,12 @@
       }
     })();
   </script>
-  <link rel="preload" as="image" href="../images/hub/memories-hero.webp?v=20261209o" imagesrcset="../images/hub/memories-hero-1280.webp?v=20261209o 1280w, ../images/hub/memories-hero.webp?v=20261209o 2400w" imagesizes="100vw" fetchpriority="high">
-  <link rel="stylesheet" href="../css/styles.css?v=20261209o">
+  <link rel="preload" as="image" href="../images/hub/memories-hero.webp?v=20261209p" imagesrcset="../images/hub/memories-hero-1280.webp?v=20261209p 1280w, ../images/hub/memories-hero.webp?v=20261209p 2400w" imagesizes="100vw" fetchpriority="high">
+  <link rel="stylesheet" href="../css/styles.css?v=20261209p">
+  <link rel="stylesheet" href="../css/memories-story.css?v=20261209p">
 </head>
 <body class="memories-page has-hero">
-  <a class="skip" href="#memories">Skip to the prints</a>
+  <a class="skip" href="#story">Skip to the prints</a>
   <header class="site-header">
     <div class="wrap header-inner">
       <div class="header-lead">
@@ -171,18 +172,14 @@
     </div>
   </header>
 
-  <main id="content">
-    <!--
-      Archives still hero. Copy this header.page-hero block for another section:
-      swap the hub image, alt, title, kicker, Archives link, and scroll target.
-      Optionally set --hero-object-position if the photograph needs a different crop.
-    -->
+  <div class="progress" aria-hidden="true"><span class="progress-bar" id="progress-bar"></span></div>
+  <div class="story" id="story">
     <header class="page-hero tribute-hero" style="--hero-object-position: 38% 48%;">
       <div class="hero-media">
         <img
           class="hero-img"
-          src="../images/hub/memories-hero.webp?v=20261209o"
-          srcset="../images/hub/memories-hero-1280.webp?v=20261209o 1280w, ../images/hub/memories-hero.webp?v=20261209o 2400w"
+          src="../images/hub/memories-hero.webp?v=20261209p"
+          srcset="../images/hub/memories-hero-1280.webp?v=20261209p 1280w, ../images/hub/memories-hero.webp?v=20261209p 2400w"
           sizes="100vw"
           width="2400"
           height="1350"
@@ -199,7 +196,7 @@
             <p class="tribute-role">From the box</p>
             <p class="tribute-honours"><a href="../archives/">The Archives</a></p>
           </div>
-          <a class="hero-scroll" href="#memories" aria-label="Scroll to the prints">
+          <a class="hero-scroll" href="#memory-01" aria-label="Scroll to the prints">
             <span class="hero-scroll-label">Begin</span>
             <svg class="hero-scroll-chevron" viewBox="0 0 18 10" width="18" height="10" aria-hidden="true" focusable="false">
               <path d="M1.5 1.75 9 8.25l7.5-6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -209,50 +206,22 @@
       </div>
     </header>
 
-    <article class="memory-album" id="memories" data-asset-root="../">
-      <header class="memory-intro">
-        <p>Prints, as they come out of the box.</p>
-      </header>
-
-      <noscript>
-        <p class="memory-empty">This page is arranged by script. Please enable JavaScript, or write to the estate.</p>
-      </noscript>
-
-      <p class="memory-empty" id="memories-empty">The prints are still in a box somewhere.</p>
-      <div class="memory-board" id="memories-board" hidden></div>
-    </article>
-
-    <dialog class="lightbox memory-lightbox" id="lightbox" aria-modal="true" aria-labelledby="lightbox-title" aria-describedby="lightbox-bio">
-      <div class="memory-lightbox-stage">
-        <button type="button" class="lightbox-close" aria-label="Close photograph"><span aria-hidden="true">×</span></button>
-        <div class="memory-lightbox-photo">
-          <button type="button" class="lightbox-nav lightbox-prev" aria-label="Previous photograph"><span aria-hidden="true">‹</span></button>
-          <button type="button" class="lightbox-nav lightbox-next" aria-label="Next photograph"><span aria-hidden="true">›</span></button>
-          <img id="lightbox-img" alt="">
-        </div>
-        <div class="memory-lightbox-copy">
-          <p class="memory-lightbox-kicker" id="lightbox-title">From the box</p>
-          <p id="lightbox-bio"></p>
+    <footer class="site-footer story-end" id="story-end">
+      <div class="wrap">
+        <div class="footer-links">
+          <a class="footer-link" href="../biography/">Biography</a>
+          <a class="footer-link" href="../menu/">The menu</a>
+          <a class="footer-link" href="../archives/">The Archives</a>
+          <a class="footer-link" href="../pets/">Pets</a>
+          <a class="footer-link" href="./">Memories</a>
+          <a class="footer-link" href="../shop/">Shop</a>
         </div>
       </div>
-    </dialog>
-  </main>
-
-  <footer class="site-footer">
-    <div class="wrap">
-      <div class="footer-links">
-        <a class="footer-link" href="../biography/">Biography</a>
-        <a class="footer-link" href="../menu/">The menu</a>
-        <a class="footer-link" href="../archives/">The Archives</a>
-        <a class="footer-link" href="../pets/">Pets</a>
-        <a class="footer-link" href="./">Memories</a>
-        <a class="footer-link" href="../shop/">Shop</a>
-      </div>
-    </div>
-  </footer>
-  <script src="../js/nav.js?v=20261209o"></script>
-  <script src="../data/memories.js?v=20261209o"></script>
-  <script src="../data/memories-captions.js?v=20261209o"></script>
-  <script src="../js/memories.js?v=20261209o"></script>
+    </footer>
+  </div>
+  <script src="../js/nav.js?v=20261209p"></script>
+  <script src="../data/memories.js?v=20261209p"></script>
+  <script src="../data/memories-captions.js?v=20261209p"></script>
+  <script src="../js/memories.js?v=20261209p"></script>
 </body>
 </html>

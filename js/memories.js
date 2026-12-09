@@ -1,338 +1,113 @@
 (function () {
-  var items = Array.isArray(window.MEMORIES) ? window.MEMORIES : [];
-  var ASSET_VERSION = "20261209o";
-  var MONTHS = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"
-  ];
-  var DEFAULT_TILTS = [-2.6, 2.15, -1.35, 1.9, -2.2, 1.15, -0.85, 2.45, -1.7, 0.9, -2.05, 1.55];
-  var boardEl = null;
-  var layoutTimer = 0;
+  var ASSET_VERSION = "20261209p";
+  var TITLES = {
+    "barbershop.webp": "A Summit",
+    "spacex-welding.webp": "The Seam",
+    "moon-landing.webp": "The Property",
+    "nvidia.webp": "The Poster",
+    "amazon-gym.webp": "One Careful Rep",
+    "balls-of-fury.webp": "The Night"
+  };
+  var CROP = {
+    "barbershop.webp": { l: 0.054, t: 0.068, r: 0.052, b: 0.142 },
+    "spacex-welding.webp": { l: 0.056, t: 0.056, r: 0.056, b: 0.07 },
+    "moon-landing.webp": { l: 0.056, t: 0.054, r: 0.055, b: 0.032 },
+    "nvidia.webp": { l: 0.064, t: 0.057, r: 0.059, b: 0.034 },
+    "amazon-gym.webp": { l: 0.062, t: 0.052, r: 0.062, b: 0.032 },
+    "balls-of-fury.webp": { l: 0.063, t: 0.056, r: 0.06, b: 0.034 }
+  };
 
-  function cacheBust(url) {
-    if (!url) return url;
-    return url + (url.indexOf("?") === -1 ? "?" : "&") + "v=" + ASSET_VERSION;
-  }
+  var story = document.getElementById("story");
+  var end = document.getElementById("story-end");
+  var bar = document.getElementById("progress-bar");
+  if (!story || !end || !Array.isArray(window.MEMORIES)) return;
+
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function esc(value) {
     return String(value == null ? "" : value)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
+      .replace(/"/g, "&quot;");
   }
 
-  function assetRoot() {
-    var el = document.querySelector("[data-asset-root]");
-    if (el && el.getAttribute("data-asset-root")) return el.getAttribute("data-asset-root");
-    return "../";
+  var total = window.MEMORIES.length;
+  window.MEMORIES.forEach(function (entry, i) {
+    var n = String(i + 1).padStart(2, "0");
+    var of = String(total).padStart(2, "0");
+    var crop = CROP[entry.src] || { l: 0.05, t: 0.05, r: 0.05, b: 0.05 };
+    var full = entry.width && entry.height ? entry.width / entry.height : 1;
+    var ar = full * (1 - crop.l - crop.r) / (1 - crop.t - crop.b);
+    var src = "../images/memories/" + entry.src + "?v=" + ASSET_VERSION;
+    var title = TITLES[entry.src] || "Memory";
+    var caption = (window.MEMORY_CAPTIONS && window.MEMORY_CAPTIONS[entry.src]) || "";
+    var beat = document.createElement("article");
+    beat.className = "beat";
+    beat.id = "memory-" + n;
+    beat.style.setProperty("--ar", String(ar));
+    beat.style.setProperty("--l", crop.l);
+    beat.style.setProperty("--t", crop.t);
+    beat.style.setProperty("--r", crop.r);
+    beat.style.setProperty("--b", crop.b);
+    beat.innerHTML =
+      '<div class="beat-fill" aria-hidden="true"><img alt="" src="' + esc(src) + '"></div>' +
+      '<div class="beat-layout">' +
+        '<div class="plate-wrap">' +
+          '<div class="plate" style="--ar:' + ar + '">' +
+            '<img src="' + esc(src) + '" alt="' + esc(entry.alt || "") + '">' +
+          "</div>" +
+        "</div>" +
+        '<div class="copy">' +
+          '<div class="copy-inner">' +
+            '<p class="kicker">Memory ' + n + " / " + of + "</p>" +
+            "<h2>" + esc(title) + "</h2>" +
+            '<p class="caption">' + esc(caption) + "</p>" +
+          "</div>" +
+        "</div>" +
+      "</div>";
+    story.insertBefore(beat, end);
+  });
+
+  var slides = Array.prototype.slice.call(story.children).filter(function (el) {
+    return el.classList.contains("page-hero") || el.classList.contains("beat") || el.classList.contains("story-end");
+  });
+  var beats = slides.filter(function (el) { return el.classList.contains("beat"); });
+
+  function paintProgress() {
+    if (!bar || !beats.length) return;
+    var h = story.clientHeight || 1;
+    var el = slides[Math.round(story.scrollTop / h)];
+    var shown = 0;
+    if (el && el.classList.contains("beat")) shown = beats.indexOf(el) + 1;
+    else if (el && el.classList.contains("story-end")) shown = beats.length;
+    bar.style.transform = "scaleX(" + (shown / beats.length) + ")";
   }
 
-  function parseDate(value) {
-    var raw = String(value || "").trim();
-    var full = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    if (full) {
-      return { year: full[1], month: Number(full[2]), day: Number(full[3]), sort: raw, raw: raw };
-    }
-    var month = raw.match(/^(\d{4})-(\d{2})$/);
-    if (month) {
-      return { year: month[1], month: Number(month[2]), day: 0, sort: raw + "-00", raw: raw };
-    }
-    var year = raw.match(/^(\d{4})$/);
-    if (year) {
-      return { year: year[1], month: 0, day: 0, sort: raw + "-00-00", raw: raw };
-    }
-    return { year: "", month: 0, day: 0, sort: "9999-99-99", raw: raw };
+  function go(index) {
+    if (!slides.length) return;
+    index = Math.max(0, Math.min(slides.length - 1, index));
+    slides[index].scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   }
 
-  function formatDate(parsed) {
-    if (!parsed.year) return parsed.raw || "";
-    if (parsed.month && parsed.day) {
-      return parsed.day + " " + MONTHS[parsed.month - 1] + " " + parsed.year;
-    }
-    if (parsed.month) return MONTHS[parsed.month - 1] + " " + parsed.year;
-    return parsed.year;
+  function currentSlide() {
+    var h = story.clientHeight || 1;
+    return Math.max(0, Math.min(slides.length - 1, Math.round(story.scrollTop / h)));
   }
 
-  function resolveSrc(src) {
-    if (!src) return "";
-    if (src.indexOf("/") !== -1) return src;
-    return "images/memories/" + src;
-  }
+  document.addEventListener("keydown", function (event) {
+    var explore = document.getElementById("explore-btn");
+    if (explore && explore.getAttribute("aria-expanded") === "true") return;
+    var next = event.key === "ArrowDown" || event.key === "ArrowRight" || event.key === "PageDown";
+    var prev = event.key === "ArrowUp" || event.key === "ArrowLeft" || event.key === "PageUp";
+    if (!next && !prev && event.key !== "Home" && event.key !== "End") return;
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    event.preventDefault();
+    if (event.key === "Home") go(0);
+    else if (event.key === "End") go(slides.length - 1);
+    else go(currentSlide() + (next ? 1 : -1));
+  });
 
-  function resolveThumb(entry) {
-    if (entry.thumb) return resolveSrc(entry.thumb);
-    var src = resolveSrc(entry.src);
-    return src.replace(/\.webp$/i, "-480.webp");
-  }
-
-  function fastenerFor() {
-    return "tape";
-  }
-
-  function tiltFor(entry, index) {
-    if (typeof entry.tilt === "number" && isFinite(entry.tilt)) return entry.tilt;
-    return DEFAULT_TILTS[index % DEFAULT_TILTS.length];
-  }
-
-  function prepared() {
-    return items.map(function (entry, index) {
-      var parsed = parseDate(entry.date);
-      return {
-        index: index,
-        entry: entry,
-        parsed: parsed,
-        src: resolveSrc(entry.src),
-        thumb: resolveThumb(entry),
-        alt: entry.alt || "",
-        caption: entry.caption || "",
-        lightboxCaption: (window.MEMORY_CAPTIONS && window.MEMORY_CAPTIONS[entry.src]) || "",
-        label: formatDate(parsed)
-      };
-    }).filter(function (item) {
-      return !!item.src;
-    }).sort(function (a, b) {
-      if (a.parsed.sort === b.parsed.sort) return a.index - b.index;
-      return a.parsed.sort < b.parsed.sort ? -1 : 1;
-    });
-  }
-
-  function renderCard(item, sizes, order) {
-    var root = assetRoot();
-    var src = cacheBust(root + item.src);
-    var thumb = cacheBust(root + item.thumb);
-    var width = item.entry.width || 1600;
-    var height = item.entry.height || 1600;
-    var tilt = tiltFor(item.entry, order);
-    var fastener = fastenerFor();
-    var caption = item.caption
-      ? '<span class="memory-caption">' + esc(item.caption) + "</span>"
-      : "";
-    var meta = (item.label || item.caption)
-      ? '<span class="memory-meta">' +
-          (item.label ? '<time class="memory-date" datetime="' + esc(item.parsed.raw) + '">' + esc(item.label) + "</time>" : "") +
-          caption +
-        "</span>"
-      : "";
-    return (
-      '<li class="memory-pin" data-fastener="' + esc(fastener) + '" data-width="' + width + '" data-height="' + height + '" style="--tilt: ' + tilt + 'deg; --z: ' + (order + 1) + '">' +
-        '<span class="memory-fastener" aria-hidden="true"></span>' +
-        '<button type="button" class="memory-card" data-src="' + esc(src) + '" data-alt="' + esc(item.alt) + '" data-title="' + esc(item.label) + '" data-caption="' + esc(item.caption) + '" data-lightbox-caption="' + esc(item.lightboxCaption) + '">' +
-          '<span class="memory-shot">' +
-            '<img src="' + thumb + '" srcset="' + thumb + " 480w, " + src + " " + width + 'w" sizes="' + sizes + '" width="' + width + '" height="' + height + '" alt="' + esc(item.alt) + '" loading="lazy" decoding="async">' +
-          "</span>" +
-          meta +
-        "</button>" +
-      "</li>"
-    );
-  }
-
-  function layoutBoard() {
-    if (!boardEl) return;
-    var pins = Array.prototype.slice.call(boardEl.querySelectorAll(".memory-pin"));
-    if (!pins.length) return;
-
-    var width = boardEl.clientWidth;
-    if (width < 40) return;
-
-    function measure(el, index, baseW, jitter) {
-      var natW = Number(el.getAttribute("data-width")) || 1;
-      var natH = Number(el.getAttribute("data-height")) || 1;
-      var sizeJitter = 1 + ((index % 5) - 2) * jitter;
-      var displayW = Math.min(baseW * sizeJitter, width - 16);
-      return { w: displayW, h: displayW * (natH / natW) };
-    }
-
-    function place(el, x, y, w) {
-      x = Math.max(4, Math.min(width - w - 4, x));
-      y = Math.max(8, y);
-      el.style.width = w + "px";
-      el.style.left = x + "px";
-      el.style.top = y + "px";
-      return y;
-    }
-
-    var stacked = width < 520;
-    var i, size, x, y, nextH;
-
-    if (stacked) {
-      var pad = 10;
-      var yCursor = pad;
-      for (i = 0; i < pins.length; i++) {
-        size = measure(pins[i], i, width * 0.88, 0.02);
-        x = (width - size.w) / 2 + (i % 2 === 0 ? -16 : 18);
-        y = place(pins[i], x, yCursor, size.w);
-        yCursor = y + size.h - 14;
-      }
-      nextH = Math.ceil(yCursor + 36) + "px";
-      if (boardEl.style.height !== nextH) boardEl.style.height = nextH;
-      return;
-    }
-
-    var padX = 18;
-    var padY = 10;
-    var inner = width - padX * 2;
-    var colW = inner / 2;
-    var rowY = padY;
-    var rowOverlap = 30;
-
-    for (var r = 0; r * 2 < pins.length; r++) {
-      var dir = r % 2 === 0 ? -1 : 1;
-      var originX = padX + dir * 20;
-      var leftNudgeY = r % 2 === 0 ? 0 : 34;
-      var rightNudgeY = r % 2 === 0 ? 30 : 0;
-      var rowBottom = rowY;
-      var left = pins[r * 2];
-      var right = pins[r * 2 + 1] || null;
-      var ia = r * 2;
-
-      size = measure(left, ia, colW * 1.05, 0.03);
-      x = originX + (colW - size.w) / 2 + ((ia % 7) - 3) * 6;
-      y = place(left, x, rowY + leftNudgeY, size.w);
-      rowBottom = Math.max(rowBottom, y + size.h);
-
-      if (right) {
-        var ib = ia + 1;
-        size = measure(right, ib, colW * 1.05, 0.03);
-        x = originX + colW + (colW - size.w) / 2 + ((ib % 7) - 3) * 6;
-        y = place(right, x, rowY + rightNudgeY, size.w);
-        rowBottom = Math.max(rowBottom, y + size.h);
-      }
-
-      rowY = rowBottom - rowOverlap;
-    }
-
-    nextH = Math.ceil(rowY + rowOverlap + 48) + "px";
-    if (boardEl.style.height !== nextH) boardEl.style.height = nextH;
-  }
-
-  function scheduleLayout() {
-    if (layoutTimer) window.cancelAnimationFrame(layoutTimer);
-    layoutTimer = window.requestAnimationFrame(function () {
-      layoutTimer = 0;
-      layoutBoard();
-    });
-  }
-
-  function render() {
-    boardEl = document.getElementById("memories-board");
-    var emptyEl = document.getElementById("memories-empty");
-    if (!boardEl) return;
-
-    var list = prepared();
-    if (!list.length) {
-      boardEl.innerHTML = "";
-      boardEl.setAttribute("hidden", "");
-      if (emptyEl) emptyEl.removeAttribute("hidden");
-      return;
-    }
-
-    if (emptyEl) emptyEl.setAttribute("hidden", "");
-    boardEl.removeAttribute("hidden");
-
-    var sizes = "(max-width: 520px) 88vw, 42vw";
-    boardEl.innerHTML = '<ul class="memory-collage" aria-label="Photograph prints">' +
-      list.map(function (item, order) { return renderCard(item, sizes, order); }).join("") +
-      "</ul>";
-
-    scheduleLayout();
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(scheduleLayout).catch(function () {});
-    }
-    bindLightbox();
-  }
-
-  function bindLightbox() {
-    var dialog = document.getElementById("lightbox");
-    if (!dialog) return;
-
-    var img = document.getElementById("lightbox-img");
-    var title = document.getElementById("lightbox-title");
-    var bio = document.getElementById("lightbox-bio");
-    var cards = Array.prototype.slice.call(document.querySelectorAll(".memory-card"));
-    var index = 0;
-    var opener = null;
-
-    function show(next) {
-      if (!cards.length) return;
-      index = (next + cards.length) % cards.length;
-      var card = cards[index];
-      img.src = card.getAttribute("data-src");
-      img.alt = card.getAttribute("data-alt") || "";
-      if (title) {
-        var heading = card.getAttribute("data-title") || "From the box";
-        title.textContent = heading;
-      }
-      if (bio) {
-        var caption = card.getAttribute("data-lightbox-caption") || "";
-        bio.textContent = caption;
-        bio.hidden = !caption;
-      }
-    }
-
-    function lockPage(on) {
-      document.documentElement.classList.toggle("lightbox-open", on);
-      var header = document.querySelector(".site-header");
-      if (header) header.inert = !!on;
-    }
-
-    function openAt(next, from) {
-      opener = from;
-      show(next);
-      lockPage(true);
-      if (!dialog.open) dialog.showModal();
-      var close = dialog.querySelector(".lightbox-close");
-      if (close) close.focus();
-    }
-
-    cards.forEach(function (card, i) {
-      card.addEventListener("click", function () { openAt(i, card); });
-    });
-
-    var closeBtn = dialog.querySelector(".lightbox-close");
-    if (closeBtn) closeBtn.addEventListener("click", function () { dialog.close(); });
-    var prev = dialog.querySelector(".lightbox-prev");
-    if (prev) prev.addEventListener("click", function () { show(index - 1); });
-    var next = dialog.querySelector(".lightbox-next");
-    if (next) next.addEventListener("click", function () { show(index + 1); });
-
-    dialog.addEventListener("click", function (event) {
-      if (event.target === dialog || event.target.classList.contains("memory-lightbox-photo")) dialog.close();
-    });
-    var swipeX = 0;
-    var photo = dialog.querySelector(".memory-lightbox-photo");
-    if (photo) {
-      photo.addEventListener("touchstart", function (event) {
-        if (event.touches.length === 1) swipeX = event.touches[0].clientX;
-      }, { passive: true });
-      photo.addEventListener("touchend", function (event) {
-        if (!event.changedTouches.length) return;
-        var dx = event.changedTouches[0].clientX - swipeX;
-        if (Math.abs(dx) < 48) return;
-        show(dx < 0 ? index + 1 : index - 1);
-      }, { passive: true });
-    }
-    dialog.addEventListener("close", function () {
-      lockPage(false);
-      if (opener) opener.focus();
-    });
-    dialog.addEventListener("keydown", function (event) {
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        show(index - 1);
-      } else if (event.key === "ArrowRight") {
-        event.preventDefault();
-        show(index + 1);
-      }
-    });
-  }
-
-  window.addEventListener("resize", scheduleLayout);
-  if (typeof ResizeObserver === "function") {
-    var ro = new ResizeObserver(scheduleLayout);
-    if (document.getElementById("memories-board")) ro.observe(document.getElementById("memories-board"));
-  }
-
-  render();
+  story.addEventListener("scroll", paintProgress, { passive: true });
+  paintProgress();
 })();
