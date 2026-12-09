@@ -147,8 +147,8 @@ window.SHOP_PRODUCTS = [
     },
     fineprint: "This is a joke product. No beer will be shipped. Please drink responsibly.",
     images: [
-      { src: "images/shop/bench-warrant-ipa.webp", alt: "A tall can of Bench Warrant IPA, a hazy India pale ale from Halton Brewing Company, on a plain light background." },
-      { src: "images/shop/bench-warrant-ipa-scene.webp", alt: "The Bench Warrant IPA can on a wooden desk beside a judge's gavel and a sealed envelope." }
+      { src: "images/shop/bench-warrant-ipa-scene.webp", alt: "The Bench Warrant IPA can on a wooden desk beside a judge's gavel and a sealed envelope." },
+      { src: "images/shop/bench-warrant-ipa.webp", alt: "A tall can of Bench Warrant IPA, a hazy India pale ale from Halton Brewing Company, on a plain light background." }
     ],
     options: []
   }
