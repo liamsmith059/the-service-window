@@ -139,7 +139,7 @@ window.SHOP_PRODUCTS = [
     ],
     fineprint: "Not responsible for metal detectors, airport security, or sudden urges to buy a pickup truck. Do not wear while swimming.",
     images: [
-      { src: "images/shop/freedom-buckle.webp?v=20261209s", alt: "A large gold belt buckle of a bald eagle in aviators, wings spread, wearing a flag and a gold cross, with the Rocky Mountains behind it." }
+      { src: "images/shop/freedom-buckle.webp?v=20261209t", alt: "A large gold belt buckle of a bald eagle in aviators, wings spread, wearing a flag and a gold cross, with the Rocky Mountains behind it." }
     ],
     options: []
   },
