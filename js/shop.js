@@ -17,6 +17,15 @@
   var body = document.body;
   var page = body.getAttribute("data-shop-page");
   var root = body.getAttribute("data-root") || "";
+
+  var storeHeader = document.querySelector(".store-header");
+  function setStoreHeaderHeight() {
+    if (!storeHeader) return;
+    var h = Math.ceil(storeHeader.getBoundingClientRect().height);
+    if (h > 0) document.documentElement.style.setProperty("--site-header-height", h + "px");
+  }
+  setStoreHeaderHeight();
+  window.addEventListener("resize", setStoreHeaderHeight);
   var products = Array.isArray(window.SHOP_PRODUCTS) ? window.SHOP_PRODUCTS : [];
   var settings = window.SHOP_SETTINGS || {};
   var currency = typeof settings.currency === "string" ? settings.currency : "";
