@@ -1,6 +1,6 @@
 (function () {
   var items = Array.isArray(window.MEMORIES) ? window.MEMORIES : [];
-  var ASSET_VERSION = "20261209l";
+  var ASSET_VERSION = "20261209m";
   var MONTHS = [
     "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December"
@@ -87,6 +87,7 @@
         thumb: resolveThumb(entry),
         alt: entry.alt || "",
         caption: entry.caption || "",
+        lightboxCaption: (window.MEMORY_CAPTIONS && window.MEMORY_CAPTIONS[entry.src]) || "",
         label: formatDate(parsed)
       };
     }).filter(function (item) {
@@ -117,7 +118,7 @@
     return (
       '<li class="memory-pin" data-fastener="' + esc(fastener) + '" data-width="' + width + '" data-height="' + height + '" style="--tilt: ' + tilt + 'deg; --z: ' + (order + 1) + '">' +
         '<span class="memory-fastener" aria-hidden="true"></span>' +
-        '<button type="button" class="memory-card" data-src="' + esc(src) + '" data-alt="' + esc(item.alt) + '" data-title="' + esc(item.label) + '" data-caption="' + esc(item.caption) + '">' +
+        '<button type="button" class="memory-card" data-src="' + esc(src) + '" data-alt="' + esc(item.alt) + '" data-title="' + esc(item.label) + '" data-caption="' + esc(item.caption) + '" data-lightbox-caption="' + esc(item.lightboxCaption) + '">' +
           '<span class="memory-shot">' +
             '<img src="' + thumb + '" srcset="' + thumb + " 480w, " + src + " " + width + 'w" sizes="' + sizes + '" width="' + width + '" height="' + height + '" alt="' + esc(item.alt) + '" loading="lazy" decoding="async">' +
           "</span>" +
@@ -260,12 +261,11 @@
       img.src = card.getAttribute("data-src");
       img.alt = card.getAttribute("data-alt") || "";
       if (title) {
-        var heading = card.getAttribute("data-title") || "";
+        var heading = card.getAttribute("data-title") || "From the box";
         title.textContent = heading;
-        title.hidden = !heading;
       }
       if (bio) {
-        var caption = card.getAttribute("data-caption") || "";
+        var caption = card.getAttribute("data-lightbox-caption") || "";
         bio.textContent = caption;
         bio.hidden = !caption;
       }
@@ -298,8 +298,21 @@
     if (next) next.addEventListener("click", function () { show(index + 1); });
 
     dialog.addEventListener("click", function (event) {
-      if (event.target === dialog) dialog.close();
+      if (event.target === dialog || event.target.classList.contains("memory-lightbox-photo")) dialog.close();
     });
+    var swipeX = 0;
+    var photo = dialog.querySelector(".memory-lightbox-photo");
+    if (photo) {
+      photo.addEventListener("touchstart", function (event) {
+        if (event.touches.length === 1) swipeX = event.touches[0].clientX;
+      }, { passive: true });
+      photo.addEventListener("touchend", function (event) {
+        if (!event.changedTouches.length) return;
+        var dx = event.changedTouches[0].clientX - swipeX;
+        if (Math.abs(dx) < 48) return;
+        show(dx < 0 ? index + 1 : index - 1);
+      }, { passive: true });
+    }
     dialog.addEventListener("close", function () {
       lockPage(false);
       if (opener) opener.focus();
