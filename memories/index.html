@@ -34,8 +34,8 @@
       }
     })();
   </script>
-  <link rel="preload" as="image" href="../images/hub/memories-hero-start.webp?v=20261209g" fetchpriority="high">
-  <link rel="stylesheet" href="../css/styles.css?v=20261209g">
+  <link rel="preload" as="image" href="../images/hub/memories.webp?v=20261209h" imagesrcset="../images/hub/memories-480.webp?v=20261209h 480w, ../images/hub/memories-800.webp?v=20261209h 800w, ../images/hub/memories.webp?v=20261209h 922w" imagesizes="100vw" fetchpriority="high">
+  <link rel="stylesheet" href="../css/styles.css?v=20261209h">
 </head>
 <body class="memories-page has-hero">
   <a class="skip" href="#memories">Skip to the prints</a>
@@ -178,30 +178,14 @@
       Optionally set --hero-object-position if the photograph needs a different crop.
     -->
     <header class="page-hero tribute-hero" style="--hero-object-position: 38% 48%;">
-      <div class="hero-media" data-hero-zoom="in">
-        <video
-          class="hero-video"
-          id="hero-video"
-          muted
-          playsinline
-          preload="auto"
-          poster="../images/hub/memories-hero-start.webp?v=20261209g"
-          width="1920"
-          height="1080"
-          aria-hidden="true"
-          tabindex="-1"
-        >
-          <source src="../images/hub/memories-hero-mobile.mp4" type="video/mp4" media="(max-width: 860px)">
-          <source src="../images/hub/memories-hero.mp4" type="video/mp4">
-          <source src="../images/hub/memories-hero.webm" type="video/webm">
-        </video>
+      <div class="hero-media">
         <img
-          class="hero-img hero-still"
-          src="../images/hub/memories-hero.webp?v=20261209g"
-          srcset="../images/hub/memories-hero-960.webp?v=20261209g 960w, ../images/hub/memories-hero.webp?v=20261209g 1920w"
+          class="hero-img"
+          src="../images/hub/memories.webp?v=20261209h"
+          srcset="../images/hub/memories-480.webp?v=20261209h 480w, ../images/hub/memories-800.webp?v=20261209h 800w, ../images/hub/memories.webp?v=20261209h 922w"
           sizes="100vw"
-          width="1920"
-          height="1080"
+          width="922"
+          height="576"
           decoding="async"
           fetchpriority="high"
           alt="Scattered vintage photographic prints with white borders, lying on a table."
@@ -272,10 +256,8 @@
       </div>
     </div>
   </footer>
-
-  <script src="../js/hero-video.js?v=20261209g"></script>
-  <script src="../js/nav.js?v=20261209g"></script>
-  <script src="../data/memories.js?v=20261209g"></script>
-  <script src="../js/memories.js?v=20261209g"></script>
+  <script src="../js/nav.js?v=20261209h"></script>
+  <script src="../data/memories.js?v=20261209h"></script>
+  <script src="../js/memories.js?v=20261209h"></script>
 </body>
 </html>
