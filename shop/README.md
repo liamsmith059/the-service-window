@@ -30,13 +30,14 @@ changing, and the product page is available at once at `/shop/product/?p=<your-s
 
 A product's `options` can use plain strings (`"M"`) or objects. An object value can carry its own
 `images` (the gallery swaps when it is chosen), a `swatch` colour chip, and an `inBox` list shown as
-"You might get". Lil Wilhelm uses this for its Cowboy and Police editions. The chosen value is
-what shows in the bag and at checkout, e.g. "Lil Wilhelm, Series 01 Blind Box (Police)".
+"You might get". Lil Wilhelm uses this for its Cowboy, Police and Hot Dog editions. The chosen
+value is what shows in the bag and at checkout, e.g. "Lil Wilhelm, Series 01 Blind Box (Hot Dog)".
 
 Set `grid: "editions"` on a product to list one shop tile per edition instead of one tile for
 the whole product. Each tile uses that edition's picture and opens
-`/shop/product/?p=<slug>&edition=<edition>` with that edition already selected. The visitor can
-still switch editions on the product page. The grid does not swap pictures on hover.
+`/shop/product/?p=<slug>&edition=<edition>` with that edition already selected. The edition key
+is the label in lowercase with spaces and punctuation removed, so Hot Dog is `edition=hotdog`.
+The visitor can still switch editions on the product page. The grid does not swap pictures on hover.
 
 ## Swap a picture
 

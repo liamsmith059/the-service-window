@@ -55,8 +55,9 @@
     return null;
   }
 
+  /* URL key: lowercase, spaces and punctuation removed ("Hot Dog" -> "hotdog"). */
   function editionKey(label) {
-    return String(label).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    return String(label).toLowerCase().replace(/[^a-z0-9]+/g, "");
   }
 
   function productUrl(p, editionLabel) {

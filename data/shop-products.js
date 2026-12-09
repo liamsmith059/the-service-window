@@ -17,8 +17,10 @@
  *   grid         optional "editions": the shop grid shows one tile per value of the Edition
  *                option (or the first option, if none is named Edition). Each tile uses that
  *                value's first picture, is named "<product> (<Edition>)", and links to
- *                /shop/product/?p=<slug>&edition=<edition>. The product page still lets the
- *                visitor switch editions. Omit this to show one tile for the product.
+ *                /shop/product/?p=<slug>&edition=<edition>. The edition key is the label in
+ *                lowercase with spaces and punctuation removed, so Hot Dog is edition=hotdog.
+ *                The product page still lets the visitor switch editions. Omit this to show
+ *                one tile for the product.
  *   options      array of { name, values, preselect }. Use [] for a product with nothing to choose
  *                (its "+" on the grid then adds it to the bag straight away). Every option must be
  *                chosen before add to bag; with preselect: true the first value starts chosen.
@@ -40,14 +42,14 @@ window.SHOP_PRODUCTS = [
     slug: "lil-wilhelm",
     name: "Lil Wilhelm, Series 01 Blind Box",
     price: 49.99,
-    summary: "A vinyl collectible in a costume, holding a drink, in a box that will not say which.",
+    summary: "A vinyl collectible in a costume, in a box that will not say which.",
     description: [
-      "Lil Wilhelm is a vinyl collectible with a drink in one hand and strong opinions about nothing in particular. He comes in two editions, Cowboy and Police, each with a costume that fits him better than it has any right to.",
+      "Lil Wilhelm is a vinyl collectible with strong opinions about nothing in particular. He comes in three editions, Cowboy, Police and Hot Dog, each with a costume that fits him better than it has any right to.",
       "Series 01 is a blind box: the edition is your choice, but the mode inside is not. Each box holds one of five, and one of them is marked Rare. The box has not been known to take requests."
     ],
     details: [
       "Vinyl collectible figure",
-      "Series 01 blind box, two editions",
+      "Series 01 blind box, three editions",
       "Five modes per edition, one of them marked Rare"
     ],
     images: [
@@ -79,6 +81,16 @@ window.SHOP_PRODUCTS = [
               { src: "images/shop/lil-wilhelm-police.webp", alt: "The Lil Wilhelm Police figure, in a navy police cap with a maple leaf badge, a tactical vest and navy trousers, holding a coffee cup marked Police Life, beside its Series 01 box." },
               { src: "images/shop/lil-wilhelm-police-figure.webp", alt: "Close-up of the Lil Wilhelm Police figure on its own: curly hair under a navy police cap with a maple leaf badge, a tactical vest and a Police Life coffee cup." },
               { src: "images/shop/lil-wilhelm-police-box.webp", alt: "The Lil Wilhelm Police Series 01 box. It shows five modes: Party Mode in sunglasses, Coffee Mode, Radio Mode in a chair, Back View, and a mystery silhouette marked Rare." }
+            ]
+          },
+          {
+            label: "Hot Dog",
+            swatch: "#c23b2e",
+            inBox: ["Served Mode", "Relaxed Mode", "Grill Mode", "Back View", "Rare ?"],
+            images: [
+              { src: "images/shop/lil-wilhelm-hotdog.webp", alt: "The Lil Wilhelm Hot Dog figure, in a paper hot dog hat, a red-and-white striped shirt, a bow tie and a Hot Dogs apron with a Wilhelm name tag, holding a hot dog, beside its Series 01 box." },
+              { src: "images/shop/lil-wilhelm-hotdog-figure.webp", alt: "Close-up of the Lil Wilhelm Hot Dog figure on its own: curly hair under a paper hot dog hat, a striped shirt, bow tie, Hot Dogs apron and a hot dog." },
+              { src: "images/shop/lil-wilhelm-hotdog-box.webp", alt: "The Lil Wilhelm Hot Dog Series 01 box. It shows five modes: Served Mode in sunglasses, Relaxed Mode, Grill Mode at a grill, Back View, and a mystery silhouette marked Rare." }
             ]
           }
         ]
