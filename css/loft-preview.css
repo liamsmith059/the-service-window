@@ -1,0 +1,35 @@
+/* Preview only: the loft still, with the name on the dark side. */
+
+.loft-hero {
+  --hero-object-position: 38% 46%;
+}
+
+.loft-hero .hero-scrim {
+  background:
+    linear-gradient(to bottom, rgba(8, 6, 12, 0.28) 0%, rgba(8, 6, 12, 0) 24%),
+    linear-gradient(to left, rgba(8, 6, 10, 0.28) 0%, rgba(8, 6, 10, 0) 46%);
+}
+
+.loft-hero .hero-inner {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.loft-hero .tribute-identity {
+  width: min(26rem, 46vw);
+  margin-left: auto;
+}
+
+.loft-hero .hero-scroll {
+  align-self: flex-end;
+}
+
+@media (max-width: 860px) {
+  .loft-hero {
+    --hero-object-position: 32% 40%;
+  }
+
+  .loft-hero .tribute-identity {
+    width: min(15.5rem, 68vw);
+  }
+}
