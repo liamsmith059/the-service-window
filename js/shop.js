@@ -60,9 +60,18 @@
     return String(label).toLowerCase().replace(/[^a-z0-9]+/g, "");
   }
 
+  /* A variant can set slug so the URL is not derived from the label ("Court Clerk" -> clerk). */
+  function valueEditionKey(v) {
+    if (v && typeof v === "object" && v.slug) return editionKey(v.slug);
+    return editionKey(valueLabel(v));
+  }
+
   function productUrl(p, editionLabel) {
     var url = root + "shop/product/?p=" + encodeURIComponent(p.slug);
-    if (editionLabel) url += "&edition=" + encodeURIComponent(editionKey(editionLabel));
+    if (editionLabel) {
+      var v = lineVariant(p, editionLabel);
+      url += "&edition=" + encodeURIComponent(v ? valueEditionKey(v) : editionKey(editionLabel));
+    }
     return url;
   }
 
@@ -359,10 +368,10 @@
       error.hidden = true;
     }
 
-    function writeEditionParam(label) {
+    function writeEditionParam(v) {
       if (!window.history || !window.history.replaceState) return;
       var url = new URL(window.location.href);
-      url.searchParams.set("edition", editionKey(label));
+      url.searchParams.set("edition", valueEditionKey(v));
       window.history.replaceState(null, "", url.pathname + url.search + url.hash);
     }
 
@@ -380,7 +389,7 @@
         ]);
         b.addEventListener("click", function () {
           choose(opt, v, row, b);
-          if (opt.name === "Edition") writeEditionParam(valueLabel(v));
+          if (opt.name === "Edition") writeEditionParam(v);
         });
         btns.push({ btn: b, value: v });
         row.appendChild(b);
@@ -389,7 +398,7 @@
       optionsHost.appendChild(group);
       var preset = null;
       btns.forEach(function (entry) {
-        if (!preset && editionParam && editionKey(valueLabel(entry.value)) === editionParam) preset = entry;
+        if (!preset && editionParam && valueEditionKey(entry.value) === editionParam) preset = entry;
       });
       if (preset) choose(opt, preset.value, row, preset.btn);
       else if (opt.preselect && btns.length) choose(opt, btns[0].value, row, btns[0].btn);

@@ -17,15 +17,17 @@
  *   grid         optional "editions": the shop grid shows one tile per value of the Edition
  *                option (or the first option, if none is named Edition). Each tile uses that
  *                value's first picture, is named "<product> (<Edition>)", and links to
- *                /shop/product/?p=<slug>&edition=<edition>. The edition key is the label in
- *                lowercase with spaces and punctuation removed, so Hot Dog is edition=hotdog.
- *                The product page still lets the visitor switch editions. Omit this to show
- *                one tile for the product.
+ *                /shop/product/?p=<slug>&edition=<edition>. The edition key is the value's
+ *                slug when it has one, otherwise the label in lowercase with spaces and
+ *                punctuation removed. Hot Dog is edition=hotdog. Court Clerk sets slug
+ *                "clerk", so it is edition=clerk. The product page still lets the visitor
+ *                switch editions. Omit this to show one tile for the product.
  *   options      array of { name, values, preselect }. Use [] for a product with nothing to choose
  *                (its "+" on the grid then adds it to the bag straight away). Every option must be
  *                chosen before add to bag; with preselect: true the first value starts chosen.
  *                A value is either a plain string ("M") or an object for a variant:
  *                  { label: "Police",            the text shown on the button and in the bag
+ *                    slug: "police",             optional URL key; otherwise derived from the label
  *                    swatch: "#1d2a4a",          optional colour chip beside the label
  *                    images: [ { src, alt } ],   optional: swaps the whole gallery when chosen
  *                    inBox: [ "Party Mode" ] }   optional: the "You might get" list for this variant
@@ -44,12 +46,12 @@ window.SHOP_PRODUCTS = [
     price: 49.99,
     summary: "A vinyl collectible in a costume, in a box that will not say which.",
     description: [
-      "Lil Wilhelm is a vinyl collectible with strong opinions about nothing in particular. He comes in three editions, Cowboy, Police and Hot Dog, each with a costume that fits him better than it has any right to.",
+      "Lil Wilhelm is a vinyl collectible with strong opinions about nothing in particular. He comes in four editions, Cowboy, Police, Hot Dog and Court Clerk, each with a costume that fits him better than it has any right to. Court Clerk carries the files and a gavel, and wears the badge so nobody has to ask.",
       "Series 01 is a blind box: the edition is your choice, but the mode inside is not. Each box holds one of five, and one of them is marked Rare. The box has not been known to take requests."
     ],
     details: [
       "Vinyl collectible figure",
-      "Series 01 blind box, three editions",
+      "Series 01 blind box, four editions",
       "Five modes per edition, one of them marked Rare"
     ],
     images: [
@@ -91,6 +93,17 @@ window.SHOP_PRODUCTS = [
               { src: "images/shop/lil-wilhelm-hotdog.webp", alt: "The Lil Wilhelm Hot Dog figure, in a paper hot dog hat, a red-and-white striped shirt, a bow tie and a Hot Dogs apron with a Wilhelm name tag, holding a hot dog, beside its Series 01 box." },
               { src: "images/shop/lil-wilhelm-hotdog-figure.webp", alt: "Close-up of the Lil Wilhelm Hot Dog figure on its own: curly hair under a paper hot dog hat, a striped shirt, bow tie, Hot Dogs apron and a hot dog." },
               { src: "images/shop/lil-wilhelm-hotdog-box.webp", alt: "The Lil Wilhelm Hot Dog Series 01 box. It shows five modes: Served Mode in sunglasses, Relaxed Mode, Grill Mode at a grill, Back View, and a mystery silhouette marked Rare." }
+            ]
+          },
+          {
+            label: "Court Clerk",
+            slug: "clerk",
+            swatch: "#2c2c2c",
+            inBox: ["Work Mode", "Gavel Mode", "Document Mode", "Back View", "Rare ?"],
+            images: [
+              { src: "images/shop/lil-wilhelm-clerk.webp", alt: "The Lil Wilhelm Court Clerk figure, in a black suit and tie with a Court Clerk badge, holding a folder of court files and a gavel, beside its Series 01 box." },
+              { src: "images/shop/lil-wilhelm-clerk-figure.webp", alt: "Close-up of the Lil Wilhelm Court Clerk figure on its own: curly hair, black suit, striped tie, Court Clerk badge, a folder of court files and a gavel." },
+              { src: "images/shop/lil-wilhelm-clerk-box.webp", alt: "The Lil Wilhelm Court Clerk Series 01 box. It shows five modes: Work Mode in sunglasses, Gavel Mode, Document Mode at a desk, Back View, and a mystery silhouette marked Rare." }
             ]
           }
         ]
