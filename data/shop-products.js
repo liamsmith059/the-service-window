@@ -1,0 +1,97 @@
+/* The shop's products. This is the only file you edit to add, change or swap a product.
+ *
+ * Each product:
+ *   slug         URL id, lowercase letters, numbers and hyphens. The product page is /shop/product/?p=<slug>
+ *   name         shown on the grid, the product page, the bag and checkout
+ *   price        number, in the shop's currency (see SHOP_SETTINGS below), e.g. 49.99
+ *   compareAt    optional higher "was" price; shows a Sale badge and a struck-through price
+ *   soldOut      optional true: shows Sold out and disables add to bag
+ *   summary      one short line under the name on the product page
+ *   description  array of paragraphs
+ *   details      array of short bullet lines (use [] for none)
+ *   images       array of { src, alt }. The first is the grid image and the main product image;
+ *                the rest become the thumbnails. Paths are from the site root, no leading slash.
+ *                To swap a picture, replace the file in images/shop/ or change its src here.
+ *                Pictures show in an 11:12 frame (about 1000x1090 px is ideal; other shapes are
+ *                cropped to fit), so keep the subject near the middle.
+ *   hoverImage   optional { src, alt }: a second picture the grid card fades to on hover
+ *   options      array of { name, values, preselect }. Use [] for a product with nothing to choose
+ *                (its "+" on the grid then adds it to the bag straight away). Every option must be
+ *                chosen before add to bag; with preselect: true the first value starts chosen.
+ *                A value is either a plain string ("M") or an object for a variant:
+ *                  { label: "Police",            the text shown on the button and in the bag
+ *                    swatch: "#1d2a4a",          optional colour chip beside the label
+ *                    images: [ { src, alt } ],   optional: swaps the whole gallery when chosen
+ *                    inBox: [ "Party Mode" ] }   optional: the "You might get" list for this variant
+ *
+ * Order here is the order on the grid. Copy the template at the bottom to add another product.
+ */
+window.SHOP_SETTINGS = {
+  currency: "CAD",                 // shown next to totals; prices are written with a $ sign
+  teaser: "More soon, allegedly."  // an extra, empty grid tile; set to "" to turn it off
+};
+
+window.SHOP_PRODUCTS = [
+  {
+    slug: "lil-wilhelm",
+    name: "Lil Wilhelm, Series 01 Blind Box",
+    price: 49.99,
+    summary: "A vinyl collectible in a costume, holding a drink, in a box that will not say which.",
+    description: [
+      "Lil Wilhelm is a vinyl collectible with a drink in one hand and strong opinions about nothing in particular. He comes in two editions, Cowboy and Police, each with a costume that fits him better than it has any right to.",
+      "Series 01 is a blind box: the edition is your choice, but the mode inside is not. Each box holds one of five, and one of them is marked Rare. The box has not been known to take requests."
+    ],
+    details: [
+      "Vinyl collectible figure",
+      "Series 01 blind box, two editions",
+      "Five modes per edition, one of them marked Rare"
+    ],
+    images: [
+      { src: "images/shop/lil-wilhelm.webp", alt: "The Lil Wilhelm Cowboy figure, in a brown cowboy hat, camo jacket, white tee, belt buckle, jeans and boots, holding a can of beer, beside its Series 01 box." },
+      { src: "images/shop/lil-wilhelm-figure.webp", alt: "Close-up of the Lil Wilhelm Cowboy figure on its own: curly hair under a brown cowboy hat, camo jacket, white tee and a can of beer." },
+      { src: "images/shop/lil-wilhelm-box.webp", alt: "The Lil Wilhelm Cowboy Series 01 box. It shows five modes: Party Mode in sunglasses, Wink Mode, Chill Mode in a camp chair, Back View, and a mystery silhouette marked Rare." }
+    ],
+    hoverImage: { src: "images/shop/lil-wilhelm-police.webp", alt: "" },
+    options: [
+      {
+        name: "Edition",
+        preselect: true,
+        values: [
+          {
+            label: "Cowboy",
+            swatch: "#7a5230",
+            inBox: ["Party Mode", "Wink Mode", "Chill Mode", "Back View", "Rare ?"],
+            images: [
+              { src: "images/shop/lil-wilhelm.webp", alt: "The Lil Wilhelm Cowboy figure, in a brown cowboy hat, camo jacket, white tee, belt buckle, jeans and boots, holding a can of beer, beside its Series 01 box." },
+              { src: "images/shop/lil-wilhelm-figure.webp", alt: "Close-up of the Lil Wilhelm Cowboy figure on its own: curly hair under a brown cowboy hat, camo jacket, white tee and a can of beer." },
+              { src: "images/shop/lil-wilhelm-box.webp", alt: "The Lil Wilhelm Cowboy Series 01 box. It shows five modes: Party Mode in sunglasses, Wink Mode, Chill Mode in a camp chair, Back View, and a mystery silhouette marked Rare." }
+            ]
+          },
+          {
+            label: "Police",
+            swatch: "#1f2a48",
+            inBox: ["Party Mode", "Coffee Mode", "Radio Mode", "Back View", "Rare ?"],
+            images: [
+              { src: "images/shop/lil-wilhelm-police.webp", alt: "The Lil Wilhelm Police figure, in a navy police cap with a maple leaf badge, a tactical vest and navy trousers, holding a coffee cup marked Police Life, beside its Series 01 box." },
+              { src: "images/shop/lil-wilhelm-police-figure.webp", alt: "Close-up of the Lil Wilhelm Police figure on its own: curly hair under a navy police cap with a maple leaf badge, a tactical vest and a Police Life coffee cup." },
+              { src: "images/shop/lil-wilhelm-police-box.webp", alt: "The Lil Wilhelm Police Series 01 box. It shows five modes: Party Mode in sunglasses, Coffee Mode, Radio Mode in a chair, Back View, and a mystery silhouette marked Rare." }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+
+  /* Template for the next product (remove the comment marks, and add a comma after the product above):
+  ,{
+    slug: "your-product-slug",
+    name: "Product name",
+    price: 24.99,
+    summary: "One short line.",
+    description: ["First paragraph.", "Second paragraph."],
+    details: ["A short bullet"],
+    images: [{ src: "images/shop/your-picture.webp", alt: "What the picture shows." }],
+    options: [{ name: "Size", values: ["S", "M", "L", "XL"] }]
+  }
+  */
+];

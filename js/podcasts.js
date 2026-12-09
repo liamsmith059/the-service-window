@@ -1,6 +1,6 @@
 (function () {
   var shows = Array.isArray(window.PODCASTS) ? window.PODCASTS : [];
-  var ASSET_VERSION = "20261203b";
+  var ASSET_VERSION = "20261209a";
 
   function cacheBust(url) {
     if (!url) return url;

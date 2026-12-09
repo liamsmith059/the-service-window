@@ -1,0 +1,587 @@
+/* The pretend shop: product grid, product page, bag and checkout.
+ *
+ * Products come from data/shop-products.js (window.SHOP_PRODUCTS). The bag lives
+ * in localStorage only. Nothing here talks to a network. The checkout is a
+ * fillable joke: what is typed in it is never sent, saved or logged, there are no
+ * card fields (the payment step offers joke payment methods), and placing the
+ * order ends on a "not available" screen.
+ *
+ * Each shop page's <body> has data-shop-page="grid|product|cart|checkout" and
+ * data-root="<path back to the site root>" (e.g. "../" or "../../").
+ */
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "sw-shop-bag-v1";
+  var MAX_QTY = 99;
+  var body = document.body;
+  var page = body.getAttribute("data-shop-page");
+  var root = body.getAttribute("data-root") || "";
+  var products = Array.isArray(window.SHOP_PRODUCTS) ? window.SHOP_PRODUCTS : [];
+  var settings = window.SHOP_SETTINGS || {};
+  var currency = typeof settings.currency === "string" ? settings.currency : "";
+  var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  /* ---------- small helpers ---------- */
+
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        var v = attrs[k];
+        if (v === null || v === undefined || v === false) return;
+        if (k === "class") node.className = v;
+        else if (k === "text") node.textContent = v;
+        else node.setAttribute(k, v === true ? "" : v);
+      });
+    }
+    (children || []).forEach(function (c) {
+      if (c === null || c === undefined) return;
+      node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    });
+    return node;
+  }
+
+  function money(n) {
+    return "$" + (Math.round(n * 100) / 100).toFixed(2);
+  }
+
+  function moneyCode(n) {
+    return currency ? money(n) + " " + currency : money(n);
+  }
+
+  function bySlug(slug) {
+    for (var i = 0; i < products.length; i++) if (products[i].slug === slug) return products[i];
+    return null;
+  }
+
+  function productUrl(p) {
+    return root + "shop/product/?p=" + encodeURIComponent(p.slug);
+  }
+
+  function imgSrc(img) {
+    return root + img.src;
+  }
+
+  function mount(id) {
+    return document.getElementById(id);
+  }
+
+  /* ---------- the bag (localStorage) ---------- */
+
+  function readBag() {
+    var raw = null;
+    try { raw = window.localStorage.getItem(STORAGE_KEY); } catch (err) { raw = null; }
+    var list = [];
+    try { list = raw ? JSON.parse(raw) : []; } catch (err) { list = []; }
+    if (!Array.isArray(list)) return [];
+    var out = [];
+    list.forEach(function (line) {
+      if (!line || typeof line.slug !== "string") return;
+      var p = bySlug(line.slug);
+      if (!p) return;
+      var qty = Math.floor(Number(line.qty));
+      if (!(qty > 0)) return;
+      var option = typeof line.option === "string" ? line.option : "";
+      out.push({ slug: line.slug, option: option, qty: Math.min(qty, MAX_QTY) });
+    });
+    return out;
+  }
+
+  function writeBag(list) {
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (err) { /* storage may be blocked */ }
+    syncBagCount();
+  }
+
+  function addToBag(slug, option, qty) {
+    var list = readBag();
+    var found = null;
+    list.forEach(function (l) { if (l.slug === slug && l.option === option) found = l; });
+    if (found) found.qty = Math.min(found.qty + qty, MAX_QTY);
+    else list.push({ slug: slug, option: option, qty: Math.min(qty, MAX_QTY) });
+    writeBag(list);
+  }
+
+  function setQty(index, qty) {
+    var list = readBag();
+    if (!list[index]) return;
+    if (qty <= 0) list.splice(index, 1);
+    else list[index].qty = Math.min(qty, MAX_QTY);
+    writeBag(list);
+  }
+
+  function removeLine(index) {
+    var list = readBag();
+    list.splice(index, 1);
+    writeBag(list);
+  }
+
+  function bagCount() {
+    return readBag().reduce(function (n, l) { return n + l.qty; }, 0);
+  }
+
+  function bagSubtotal() {
+    return readBag().reduce(function (sum, l) { return sum + bySlug(l.slug).price * l.qty; }, 0);
+  }
+
+  function syncBagCount() {
+    var n = bagCount();
+    var nodes = document.querySelectorAll("[data-bag-count]");
+    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = String(n);
+    var links = document.querySelectorAll("[data-bag-link]");
+    for (var j = 0; j < links.length; j++) {
+      links[j].setAttribute("aria-label", "Bag, " + n + (n === 1 ? " item" : " items"));
+    }
+  }
+
+  window.addEventListener("storage", function (event) {
+    if (event.key === STORAGE_KEY) {
+      syncBagCount();
+      if (page === "cart") renderCart();
+      if (page === "checkout") renderCheckout();
+    }
+  });
+
+  /* ---------- shared bits ---------- */
+
+  function priceNode(p, withCode) {
+    var wrap = el("span", { class: "shop-price" });
+    if (p.compareAt && p.compareAt > p.price) {
+      wrap.appendChild(el("span", { class: "shop-badge", text: "Sale" }));
+      wrap.appendChild(el("s", { class: "shop-price-was", text: money(p.compareAt) }));
+    }
+    wrap.appendChild(el("span", { class: "shop-price-now", text: money(p.price) }));
+    if (withCode && currency) wrap.appendChild(el("span", { class: "shop-price-code", text: currency }));
+    return wrap;
+  }
+
+  function valueLabel(v) {
+    return v && typeof v === "object" ? String(v.label) : String(v);
+  }
+
+  /* The option value object (for variants) that a bag line's option text refers to. */
+  function lineVariant(p, optionText) {
+    var found = null;
+    (p.options || []).forEach(function (opt) {
+      (opt.values || []).forEach(function (v) {
+        if (typeof v === "object" && valueLabel(v) === optionText) found = v;
+      });
+    });
+    return found;
+  }
+
+  function lineImage(l) {
+    var p = bySlug(l.slug);
+    var v = l.option ? lineVariant(p, l.option) : null;
+    var list = (v && v.images && v.images.length) ? v.images : (p.images || []);
+    return list[0] || null;
+  }
+
+  function lineTitle(l) {
+    var p = bySlug(l.slug);
+    return l.option ? p.name + " (" + l.option + ")" : p.name;
+  }
+
+  /* ---------- grid ---------- */
+
+  function renderGrid() {
+    var grid = mount("shop-grid");
+    if (!grid) return;
+    grid.textContent = "";
+    if (!products.length) {
+      grid.appendChild(el("p", { class: "shop-empty", text: "The shelves are bare. Check back when there is something on them." }));
+      return;
+    }
+    products.forEach(function (p) {
+      var hasOptions = p.options && p.options.length;
+      var first = p.images && p.images[0];
+      var media = el("a", { class: "shop-card-media" + (p.hoverImage ? " has-hover" : ""), href: productUrl(p), tabindex: "-1", "aria-hidden": "true" }, [
+        first ? el("img", { class: "shop-card-img", src: imgSrc(first), alt: "", width: "800", height: "1000", loading: "lazy", decoding: "async" }) : null,
+        p.hoverImage ? el("img", { class: "shop-card-img shop-card-img--hover", src: imgSrc(p.hoverImage), alt: "", width: "800", height: "1000", loading: "lazy", decoding: "async" }) : null,
+        p.soldOut ? el("span", { class: "shop-card-flag", text: "Sold out" }) : (p.compareAt && p.compareAt > p.price ? el("span", { class: "shop-card-flag", text: "Sale" }) : null)
+      ]);
+
+      var plus;
+      if (p.soldOut) {
+        plus = el("span", { class: "shop-plus is-off", "aria-hidden": "true", text: "+" });
+      } else if (hasOptions) {
+        plus = el("a", { class: "shop-plus", href: productUrl(p), "aria-label": "Choose options for " + p.name, text: "+" });
+      } else {
+        plus = el("button", { class: "shop-plus", type: "button", "aria-label": "Add " + p.name + " to bag", text: "+" });
+        plus.addEventListener("click", function () {
+          addToBag(p.slug, "", 1);
+          plus.classList.add("is-added");
+          plus.textContent = "✓";
+          window.setTimeout(function () { plus.classList.remove("is-added"); plus.textContent = "+"; }, 1400);
+        });
+      }
+
+      var name = el("a", { class: "shop-card-name", href: productUrl(p), text: p.name });
+      var card = el("li", { class: "shop-card" }, [media, plus, name, el("p", { class: "shop-card-price" }, [priceNode(p)])]);
+      grid.appendChild(card);
+    });
+    if (settings.teaser && products.length < 4) {
+      grid.appendChild(el("li", { class: "shop-card shop-card--soon", "aria-hidden": "true" }, [
+        el("span", { class: "shop-card-media shop-card-media--soon" }, [el("span", { text: settings.teaser })])
+      ]));
+    }
+  }
+
+  /* ---------- product page ---------- */
+
+  function renderProduct() {
+    var host = mount("shop-product");
+    if (!host) return;
+    var slug = new URLSearchParams(window.location.search).get("p");
+    var p = slug ? bySlug(slug) : null;
+    host.textContent = "";
+
+    if (!p) {
+      document.title = "Product not found · The Shop";
+      host.appendChild(el("div", { class: "shop-note" }, [
+        el("p", { class: "shop-note-title", text: "We looked everywhere for that one." }),
+        el("p", { text: "It is not on the shelf, which is a short shelf. Try the full list." }),
+        el("a", { class: "shop-btn", href: root + "shop/", text: "Back to the shop" })
+      ]));
+      var crumbEnd = mount("shop-crumb-current");
+      if (crumbEnd) crumbEnd.textContent = "Not found";
+      return;
+    }
+
+    document.title = p.name + " · The Shop";
+    var crumb = mount("shop-crumb-current");
+    if (crumb) crumb.textContent = p.name;
+
+    /* gallery (swaps with the chosen variant) */
+    var mainImg = el("img", { class: "shop-main-img", src: "", alt: "", width: "800", height: "1000", decoding: "async" });
+    var thumbs = el("ul", { class: "shop-thumbs", "aria-label": "Product pictures" });
+    var galleryBox = el("div", { class: "shop-gallery" }, [el("div", { class: "shop-main" }, [mainImg]), thumbs]);
+
+    function showImage(img, btn) {
+      mainImg.src = imgSrc(img);
+      mainImg.alt = img.alt || p.name;
+      var all = thumbs.querySelectorAll(".shop-thumb");
+      for (var k = 0; k < all.length; k++) {
+        all[k].classList.toggle("is-current", all[k] === btn);
+        all[k].setAttribute("aria-pressed", all[k] === btn ? "true" : "false");
+      }
+    }
+
+    function setGallery(imgs) {
+      thumbs.textContent = "";
+      thumbs.hidden = imgs.length < 2;
+      var firstBtn = null;
+      imgs.forEach(function (img, i) {
+        var b = el("button", { type: "button", class: "shop-thumb", "aria-label": "Show picture " + (i + 1) + " of " + imgs.length, "aria-pressed": "false" }, [
+          el("img", { src: imgSrc(img), alt: "", width: "120", height: "150", decoding: "async" })
+        ]);
+        b.addEventListener("click", function () { showImage(img, b); });
+        if (i === 0) firstBtn = b;
+        thumbs.appendChild(el("li", null, [b]));
+      });
+      if (imgs[0]) showImage(imgs[0], firstBtn);
+    }
+    setGallery(p.images || []);
+
+    /* options */
+    var chosen = {};
+    var optionsHost = el("div", { class: "shop-options" });
+    var error = el("p", { class: "shop-error", role: "alert", hidden: true });
+    var inBox = el("div", { class: "shop-inbox", hidden: true });
+
+    function renderInBox(v) {
+      inBox.textContent = "";
+      if (!v || typeof v !== "object" || !v.inBox || !v.inBox.length) { inBox.hidden = true; return; }
+      inBox.hidden = false;
+      inBox.appendChild(el("p", { class: "shop-inbox-title", text: "You might get" }));
+      inBox.appendChild(el("ul", { class: "shop-inbox-list" }, v.inBox.map(function (m) { return el("li", { text: m }); })));
+      inBox.appendChild(el("p", { class: "shop-inbox-note", text: "One per box, picked for you." }));
+    }
+
+    function choose(opt, v, row, b) {
+      chosen[opt.name] = valueLabel(v);
+      var all = row.querySelectorAll(".shop-choice");
+      for (var k = 0; k < all.length; k++) {
+        var on = all[k] === b;
+        all[k].classList.toggle("is-current", on);
+        all[k].setAttribute("aria-checked", on ? "true" : "false");
+      }
+      if (typeof v === "object") {
+        if (v.images && v.images.length) setGallery(v.images);
+        renderInBox(v);
+      }
+      error.hidden = true;
+    }
+
+    (p.options || []).forEach(function (opt, oi) {
+      var legendId = "shop-opt-" + oi;
+      var group = el("div", { class: "shop-option", role: "radiogroup", "aria-labelledby": legendId }, [
+        el("p", { class: "shop-option-name", id: legendId, text: opt.name })
+      ]);
+      var row = el("div", { class: "shop-option-values" });
+      var btns = [];
+      opt.values.forEach(function (v) {
+        var b = el("button", { type: "button", class: "shop-choice", role: "radio", "aria-checked": "false" }, [
+          (typeof v === "object" && v.swatch) ? el("span", { class: "shop-swatch", style: "background:" + v.swatch, "aria-hidden": "true" }) : null,
+          el("span", { text: valueLabel(v) })
+        ]);
+        b.addEventListener("click", function () { choose(opt, v, row, b); });
+        btns.push(b);
+        row.appendChild(b);
+      });
+      group.appendChild(row);
+      optionsHost.appendChild(group);
+      if (opt.preselect && btns.length) choose(opt, opt.values[0], row, btns[0]);
+    });
+
+    /* add to bag */
+    var status = el("p", { class: "shop-added", role: "status", hidden: true });
+    var add = el("button", { type: "button", class: "shop-btn shop-btn--solid shop-add", text: p.soldOut ? "Sold out" : "Add to bag" });
+    if (p.soldOut) add.disabled = true;
+    add.addEventListener("click", function () {
+      var missing = null;
+      (p.options || []).forEach(function (opt) { if (!missing && !chosen[opt.name]) missing = opt.name; });
+      if (missing) {
+        error.textContent = "Choose " + (/^[aeiou]/i.test(missing) ? "an " : "a ") + missing.toLowerCase() + " first.";
+        error.hidden = false;
+        return;
+      }
+      var label = (p.options || []).map(function (opt) { return chosen[opt.name]; }).join(" / ");
+      addToBag(p.slug, label, 1);
+      status.textContent = "";
+      status.appendChild(document.createTextNode("Added to your bag. "));
+      status.appendChild(el("a", { href: root + "shop/cart/", text: "View bag" }));
+      status.hidden = false;
+    });
+
+    var info = el("div", { class: "shop-info" }, [
+      el("div", { class: "shop-title-row" }, [
+        el("h1", { class: "shop-title", text: p.name }),
+        priceNode(p, true)
+      ]),
+      p.summary ? el("p", { class: "shop-summary", text: p.summary }) : null,
+      optionsHost,
+      inBox,
+      error,
+      add,
+      status,
+      el("div", { class: "shop-desc" }, (p.description || []).map(function (t) { return el("p", { text: t }); })),
+      (p.details && p.details.length) ? el("ul", { class: "shop-details" }, p.details.map(function (t) { return el("li", { text: t }); })) : null,
+      el("p", { class: "shop-fineprint", text: "Availability: theoretical. Ships to nowhere at the moment." })
+    ]);
+
+    host.appendChild(galleryBox);
+    host.appendChild(info);
+  }
+
+  /* ---------- bag page ---------- */
+
+  function renderCart() {
+    var host = mount("shop-cart");
+    if (!host) return;
+    var list = readBag();
+    host.textContent = "";
+    if (!list.length) {
+      host.appendChild(el("div", { class: "shop-note" }, [
+        el("p", { class: "shop-note-title", text: "Your bag is empty." }),
+        el("p", { text: "Nothing in it, as far as anyone can tell." }),
+        el("a", { class: "shop-btn shop-btn--solid", href: root + "shop/", text: "Continue shopping" })
+      ]));
+      return;
+    }
+
+    var lines = el("ul", { class: "shop-lines" });
+    list.forEach(function (l, i) {
+      var p = bySlug(l.slug);
+      var first = lineImage(l);
+      var minus = el("button", { type: "button", class: "shop-step", "aria-label": "One fewer " + lineTitle(l), text: "−" });
+      var plus = el("button", { type: "button", class: "shop-step", "aria-label": "One more " + lineTitle(l), text: "+" });
+      var qtyInput = el("input", { class: "shop-qty", type: "text", inputmode: "numeric", pattern: "[0-9]*", value: String(l.qty), "aria-label": "Quantity of " + lineTitle(l), autocomplete: "off", maxlength: "2" });
+      minus.addEventListener("click", function () { setQty(i, l.qty - 1); renderCart(); });
+      plus.addEventListener("click", function () { setQty(i, l.qty + 1); renderCart(); });
+      qtyInput.addEventListener("change", function () {
+        var n = parseInt(qtyInput.value, 10);
+        setQty(i, isNaN(n) ? l.qty : n);
+        renderCart();
+      });
+      var remove = el("button", { type: "button", class: "shop-link", text: "Remove" });
+      remove.addEventListener("click", function () { removeLine(i); renderCart(); });
+
+      lines.appendChild(el("li", { class: "shop-line" }, [
+        el("a", { class: "shop-line-media", href: productUrl(p), tabindex: "-1", "aria-hidden": "true" }, [
+          first ? el("img", { src: imgSrc(first), alt: "", width: "160", height: "200", loading: "lazy", decoding: "async" }) : null
+        ]),
+        el("div", { class: "shop-line-main" }, [
+          el("a", { class: "shop-line-name", href: productUrl(p), text: lineTitle(l) }),
+          el("p", { class: "shop-line-unit", text: money(p.price) + " each" }),
+          remove
+        ]),
+        el("div", { class: "shop-qtybox" }, [minus, qtyInput, plus]),
+        el("p", { class: "shop-line-total", text: money(p.price * l.qty) })
+      ]));
+    });
+
+    var summary = el("aside", { class: "shop-summary-box", "aria-label": "Bag summary" }, [
+      el("div", { class: "shop-sum-row" }, [el("span", { text: "Subtotal" }), el("span", { class: "shop-sum-amount", text: moneyCode(bagSubtotal()) })]),
+      el("p", { class: "shop-fineprint", text: "Shipping and taxes are worked out at checkout." }),
+      el("a", { class: "shop-btn shop-btn--solid", href: root + "shop/checkout/", text: "Checkout" }),
+      el("a", { class: "shop-link", href: root + "shop/", text: "Continue shopping" })
+    ]);
+
+    host.appendChild(lines);
+    host.appendChild(summary);
+  }
+
+  /* ---------- checkout (a fillable joke) ---------- */
+
+  var PAYMENT_JOKES = {
+    iou: "Your IOU has been returned, unopened.",
+    ipas: "Please keep your IPAs. Hydrate responsibly.",
+    exposure: "Your exposure remains entirely yours.",
+    handshake: "Your firm handshake was noted, and was very firm."
+  };
+
+  function orderSummaryNode(list) {
+    var items = el("ul", { class: "shop-order-lines" });
+    list.forEach(function (l) {
+      var p = bySlug(l.slug);
+      var first = lineImage(l);
+      items.appendChild(el("li", { class: "shop-order-line" }, [
+        el("span", { class: "shop-order-media" }, [
+          first ? el("img", { src: imgSrc(first), alt: "", width: "96", height: "105", loading: "lazy", decoding: "async" }) : null,
+          el("span", { class: "shop-order-qty", text: String(l.qty) })
+        ]),
+        el("span", { class: "shop-order-name" }, [
+          el("span", { text: lineTitle(l) })
+        ]),
+        el("span", { class: "shop-order-price", text: money(p.price * l.qty) })
+      ]));
+    });
+    var sub = bagSubtotal();
+    var wrap = el("div", null, [items]);
+    wrap.appendChild(el("div", { class: "shop-sum-row" }, [el("span", { text: "Subtotal" }), el("span", { text: money(sub) })]));
+    wrap.appendChild(el("div", { class: "shop-sum-row" }, [el("span", { text: "Shipping" }), el("span", { class: "shop-muted", text: "Calculated never" })]));
+    wrap.appendChild(el("div", { class: "shop-sum-row shop-sum-row--total" }, [el("span", { text: "Total" }), el("span", { class: "shop-sum-amount", text: moneyCode(sub) })]));
+    return wrap;
+  }
+
+  function renderCheckout() {
+    var host = mount("shop-order");
+    var gotchaPanel = mount("shop-gotcha");
+    if (gotchaPanel && !gotchaPanel.hidden) return;
+    var main = mount("shop-checkout-main");
+    var empty = mount("shop-checkout-empty");
+    if (!host) return;
+    var list = readBag();
+    host.textContent = "";
+    var has = list.length > 0;
+    if (main) main.hidden = !has;
+    host.parentNode.hidden = !has;
+    if (empty) empty.hidden = has;
+    if (has) host.appendChild(orderSummaryNode(list));
+  }
+
+  function wireCheckout() {
+    var form = mount("shop-checkout-form");
+    if (!form) return;
+    var steps = Array.prototype.slice.call(form.querySelectorAll("[data-step]"));
+    var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-step-tab]"));
+    var reached = 0;
+    var current = 0;
+    var processing = false;
+
+    function show(i, focus) {
+      current = i;
+      reached = Math.max(reached, i);
+      steps.forEach(function (sec, k) { sec.hidden = k !== i; });
+      tabs.forEach(function (t, k) {
+        t.classList.toggle("is-current", k === i);
+        t.classList.toggle("is-done", k < i);
+        t.disabled = k > reached;
+        if (k === i) t.setAttribute("aria-current", "step"); else t.removeAttribute("aria-current");
+      });
+      if (focus) {
+        var h = steps[i].querySelector(".shop-step-title");
+        if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: false }); }
+      }
+    }
+
+    function stepValid(i) {
+      var fields = steps[i].querySelectorAll("input, select, textarea");
+      for (var k = 0; k < fields.length; k++) {
+        if (!fields[k].checkValidity()) { fields[k].reportValidity(); return false; }
+      }
+      return true;
+    }
+
+    function next() {
+      if (!stepValid(current)) return;
+      show(current + 1, true);
+    }
+
+    Array.prototype.forEach.call(form.querySelectorAll("[data-next]"), function (b) {
+      b.addEventListener("click", next);
+    });
+    Array.prototype.forEach.call(form.querySelectorAll("[data-back]"), function (b) {
+      b.addEventListener("click", function () { show(Math.max(current - 1, 0), true); });
+    });
+    tabs.forEach(function (t, k) {
+      t.addEventListener("click", function () {
+        if (k > current && !stepValid(current)) return;
+        if (k <= reached) show(k, true);
+      });
+    });
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault(); /* nothing is ever submitted anywhere */
+      if (processing) return;
+      if (current < steps.length - 1) { next(); return; }
+      if (!stepValid(current)) return;
+      placeOrder();
+    });
+
+    function placeOrder() {
+      var list = readBag();
+      var pay = form.querySelector('input[name="pay"]:checked');
+      var joke = (pay && PAYMENT_JOKES[pay.value]) || "";
+      var grid = mount("shop-checkout-grid");
+      var gotcha = mount("shop-gotcha");
+      var working = mount("shop-working");
+      var reveal = mount("shop-gotcha-body");
+      var itemLine = mount("shop-gotcha-item");
+      var jokeLine = mount("shop-gotcha-joke");
+
+      var names = list.map(function (l) { return lineTitle(l); });
+      var what = names.length === 1 ? names[0] + " isn't" : (names.length ? "these items aren't" : "That item isn't");
+      itemLine.textContent = "Unfortunately, " + what + " currently available.";
+      jokeLine.textContent = (joke ? joke + " " : "") +
+        "Nothing was charged, nothing was sent, and nothing you typed was kept. We checked behind the sofa twice.";
+
+      /* forget everything that was typed */
+      form.reset();
+      processing = true;
+      grid.hidden = true;
+      gotcha.hidden = false;
+      working.hidden = false;
+      reveal.hidden = true;
+      window.scrollTo(0, 0);
+      window.setTimeout(function () {
+        working.hidden = true;
+        reveal.hidden = false;
+        var h = reveal.querySelector("h2");
+        if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+        processing = false;
+      }, reduceMotion ? 300 : 1700);
+    }
+
+    show(0, false);
+  }
+
+  /* ---------- go ---------- */
+
+  syncBagCount();
+  if (page === "grid") renderGrid();
+  else if (page === "product") renderProduct();
+  else if (page === "cart") renderCart();
+  else if (page === "checkout") { renderCheckout(); wireCheckout(); }
+})();
