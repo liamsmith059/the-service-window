@@ -151,6 +151,49 @@ window.SHOP_PRODUCTS = [
       { src: "images/shop/bench-warrant-ipa.webp", alt: "A tall can of Bench Warrant IPA, a hazy India pale ale from Halton Brewing Company, on a plain light background." }
     ],
     options: []
+  },
+  {
+    slug: "plea-court-mug",
+    name: "Plea Court Mug",
+    price: 19.99,
+    summary: "An 11 oz mug that will not call the list until it has had coffee.",
+    description: [
+      "Plea Court Mug is glossy ceramic for the sitting that starts at 9:30 a.m. The scales on the front have already ruled: the coffee outweighs the gavel.",
+      "It says ALL RISE (after coffee), and Plea Court, Est. 9:30 a.m. It holds enough coffee to get through a full docket."
+    ],
+    details: [],
+    specs: [
+      { label: "Size", value: "11 oz" },
+      { label: "Material", value: "Ceramic" },
+      { label: "Finish", value: "Glossy" },
+      { label: "Care", value: "Dishwasher and microwave safe, allegedly" },
+      { label: "Holds", value: "Enough coffee to get through a full docket" }
+    ],
+    images: [
+      { src: "images/shop/plea-court-mug.webp", alt: "A white ceramic mug of coffee on a desk, printed with scales of justice, ALL RISE (after coffee), and Plea Court, Est. 9:30 a.m., beside a stack of court files." }
+    ],
+    options: []
+  },
+  {
+    slug: "union-steward-tote",
+    name: "Union Steward Tote",
+    price: 24.99,
+    summary: "A canvas tote that has read the agreement, and will tell you so.",
+    description: [
+      "Union Steward Tote is heavyweight natural cotton canvas. The seal says Union Steward, Local Wilhelm, which is not a real local and does not collect dues. The fist is holding a rolled document.",
+      "Under that: I know my rights. And yours. And his. It fits a collective agreement, two grievances, and lunch."
+    ],
+    details: [],
+    specs: [
+      { label: "Material", value: "Heavyweight natural cotton canvas" },
+      { label: "Size", value: "15 x 16 in" },
+      { label: "Handles", value: "Long" },
+      { label: "Holds", value: "A collective agreement, two grievances, and lunch" }
+    ],
+    images: [
+      { src: "images/shop/union-steward-tote.webp", alt: "A natural canvas tote hanging from a hook, printed with a Union Steward, Local Wilhelm seal and the words I know my rights. And yours. And his." }
+    ],
+    options: []
   }
 
   /* Template for the next product (remove the comment marks, and add a comma after the product above):

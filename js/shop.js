@@ -654,7 +654,7 @@
       var what = names.length === 1 ? names[0] + " isn't" : (names.length ? "these items aren't" : "That item isn't");
       itemLine.textContent = "Unfortunately, " + what + " available to take with you.";
       jokeLine.textContent = (joke ? joke + " " : "") +
-        "Nothing was charged, nothing was poured or posted, and nothing you typed was kept. We checked behind the sofa twice.";
+        "Nothing was charged, nothing was packed or sent, and nothing you typed was kept. We checked behind the sofa twice.";
 
       /* forget everything that was typed */
       form.reset();
