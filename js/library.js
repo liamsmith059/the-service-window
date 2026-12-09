@@ -1,4 +1,22 @@
 (function () {
+  var readingHost = document.getElementById("currently-reading");
+  var reading = window.LIBRARY_CURRENTLY_READING;
+  if (readingHost && reading && reading.title) {
+    var cover = reading.cover || "washington";
+    var width = reading.coverWidth || 292;
+    var height = reading.coverHeight || 450;
+    readingHost.hidden = false;
+    readingHost.innerHTML =
+      '<div class="currently-reading-cover book-cover">' +
+        '<img src="../images/covers/' + cover + '.webp" srcset="../images/covers/' + cover + '-240.webp 240w, ../images/covers/' + cover + '.webp ' + width + 'w" sizes="4.6rem" width="' + width + '" height="' + height + '" alt="' + (reading.coverAlt || ("Cover of " + reading.title + ".")) + '" decoding="async">' +
+      '</div>' +
+      '<div class="currently-reading-copy">' +
+        '<p class="currently-reading-kicker">Currently reading</p>' +
+        '<h2 class="currently-reading-title">' + reading.title + '</h2>' +
+        '<p class="currently-reading-author">' + reading.author + '</p>' +
+      '</div>';
+  }
+
   var list = document.getElementById("library-list");
   var sortWrap = document.getElementById("library-sort");
   var countEl = document.getElementById("library-count");
