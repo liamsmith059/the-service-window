@@ -23,8 +23,16 @@ browser (localStorage key `sw-shop-bag-v1`).
 Open `data/shop-products.js`, copy the commented template at the bottom into the
 `SHOP_PRODUCTS` list and fill it in: `slug`, `name`, `price`, `summary`, `description`,
 `details`, `images` and `options`. Drop the pictures into `images/shop/` (about 1000 x 1090 px,
-`.webp`, subject near the middle; they are shown in an 11:12 frame). No other file needs
-changing, and the product page is available at once at `/shop/product/?p=<your-slug>`.
+`.webp`, subject near the middle; they are shown in an 11:12 frame). A picture with a
+transparent background sits on the shop's light photo ground. The first picture is the grid
+tile and the main gallery image; further pictures are the other gallery shots. No other file
+needs changing, and the product page is available at once at `/shop/product/?p=<your-slug>`.
+
+Optional fields, rendered on the product page when present:
+
+- `specs`: an array of `{ label, value }`, shown as a specifications table.
+- `tasting`: `{ lead, notes }`, where `notes` is an array of `{ label, text }`. Shown as a tasting-notes block.
+- `fineprint`: one line under the description. If you leave it off, the page uses "Availability: theoretical. Ships to nowhere at the moment."
 
 ## Variants (editions, colours, sizes)
 

@@ -9,6 +9,11 @@
  *   summary      one short line under the name on the product page
  *   description  array of paragraphs
  *   details      array of short bullet lines (use [] for none)
+ *   specs        optional array of { label, value }. Renders as a specifications table.
+ *   tasting      optional { lead, notes }. notes is an array of { label, text }, shown as
+ *                a tasting-notes block under the description.
+ *   fineprint    optional line under the description. If omitted, the page uses the
+ *                default "ships to nowhere" line.
  *   images       array of { src, alt }. The first is the grid image and the main product image;
  *                the rest become the thumbnails. Paths are from the site root, no leading slash.
  *                To swap a picture, replace the file in images/shop/ or change its src here.
@@ -109,6 +114,43 @@ window.SHOP_PRODUCTS = [
         ]
       }
     ]
+  },
+  {
+    slug: "bench-warrant-ipa",
+    name: "Bench Warrant IPA",
+    price: 3.99,
+    summary: "A hazy India pale ale in a tall can, issued by order of the court.",
+    description: [
+      "Bench Warrant IPA is brewed by Halton Brewing Company, established 2016, by order of the court. The can has already entered the findings. Product of Canada, as the label insists.",
+      "Serve it cold, between 7 and 10 C, in a tulip or a shaker glass, and drink it while it is still fresh. Best before the next court date."
+    ],
+    details: [],
+    specs: [
+      { label: "Style", value: "Hazy India Pale Ale" },
+      { label: "ABV", value: "6.8%" },
+      { label: "IBU", value: "45" },
+      { label: "Format", value: "473 mL tall can" },
+      { label: "Brewed by", value: "Halton Brewing Company, est. 2016, by order of the court" },
+      { label: "Hops", value: "Citra, Mosaic, Simcoe" },
+      { label: "Malt", value: "Pale malt, oats, wheat" },
+      { label: "Pairings", value: "A spicy chicken sandwich, nachos, sharp cheddar, and a vending-machine lunch eaten between plea court sittings" },
+      { label: "Serve", value: "Cold, 7 to 10 C, in a tulip or shaker glass" }
+    ],
+    tasting: {
+      lead: "Citrus, pine, and a strong presumption of refreshment.",
+      notes: [
+        { label: "Aroma", text: "Grapefruit zest and fresh-cut pine." },
+        { label: "Flavour", text: "Mango, orange peel, and a resinous pine verdict." },
+        { label: "Mouthfeel", text: "Soft and pillowy." },
+        { label: "Finish", text: "Dry and bitter, and it holds up on appeal." }
+      ]
+    },
+    fineprint: "This is a joke product. No beer will be shipped. Please drink responsibly.",
+    images: [
+      { src: "images/shop/bench-warrant-ipa.webp", alt: "A tall can of Bench Warrant IPA, a hazy India pale ale from Halton Brewing Company, on a plain light background." },
+      { src: "images/shop/bench-warrant-ipa-scene.webp", alt: "The Bench Warrant IPA can on a wooden desk beside a judge's gavel and a sealed envelope." }
+    ],
+    options: []
   }
 
   /* Template for the next product (remove the comment marks, and add a comma after the product above):

@@ -280,6 +280,33 @@
     }
   }
 
+  function specsNode(p) {
+    if (!p.specs || !p.specs.length) return null;
+    return el("table", { class: "shop-specs" }, [
+      el("caption", { class: "shop-specs-title", text: "Specifications" }),
+      el("tbody", null, p.specs.map(function (row) {
+        return el("tr", null, [
+          el("th", { scope: "row", text: row.label }),
+          el("td", { text: row.value })
+        ]);
+      }))
+    ]);
+  }
+
+  function tastingNode(p) {
+    var t = p.tasting;
+    if (!t || !t.notes || !t.notes.length) return null;
+    var bits = [el("p", { class: "shop-tasting-title", text: "Tasting notes" })];
+    if (t.lead) bits.push(el("p", { class: "shop-tasting-lead", text: t.lead }));
+    var list = [];
+    t.notes.forEach(function (n) {
+      list.push(el("dt", { text: n.label }));
+      list.push(el("dd", { text: n.text }));
+    });
+    bits.push(el("dl", { class: "shop-tasting-list" }, list));
+    return el("div", { class: "shop-tasting" }, bits);
+  }
+
   /* ---------- product page ---------- */
 
   function renderProduct() {
@@ -437,7 +464,9 @@
       status,
       el("div", { class: "shop-desc" }, (p.description || []).map(function (t) { return el("p", { text: t }); })),
       (p.details && p.details.length) ? el("ul", { class: "shop-details" }, p.details.map(function (t) { return el("li", { text: t }); })) : null,
-      el("p", { class: "shop-fineprint", text: "Availability: theoretical. Ships to nowhere at the moment." })
+      specsNode(p),
+      tastingNode(p),
+      el("p", { class: "shop-fineprint", text: p.fineprint || "Availability: theoretical. Ships to nowhere at the moment." })
     ]);
 
     host.appendChild(galleryBox);
@@ -623,9 +652,9 @@
 
       var names = list.map(function (l) { return lineTitle(l); });
       var what = names.length === 1 ? names[0] + " isn't" : (names.length ? "these items aren't" : "That item isn't");
-      itemLine.textContent = "Unfortunately, " + what + " currently available.";
+      itemLine.textContent = "Unfortunately, " + what + " available to take with you.";
       jokeLine.textContent = (joke ? joke + " " : "") +
-        "Nothing was charged, nothing was sent, and nothing you typed was kept. We checked behind the sofa twice.";
+        "Nothing was charged, nothing was poured or posted, and nothing you typed was kept. We checked behind the sofa twice.";
 
       /* forget everything that was typed */
       form.reset();

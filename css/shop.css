@@ -505,6 +505,73 @@ body.shop-page {
   color: var(--ink-soft);
 }
 .shop-details li::before { content: "·"; margin-right: 0.6rem; color: var(--muted); }
+.shop-specs {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+}
+.shop-specs-title {
+  caption-side: top;
+  margin: 0 0 0.45rem;
+  padding: 0;
+  text-align: left;
+  font-family: var(--sans);
+  font-size: var(--shop-label-size);
+  font-weight: 500;
+  letter-spacing: var(--shop-label-track);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.shop-specs th,
+.shop-specs td {
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--shop-rule);
+  vertical-align: baseline;
+  text-align: left;
+  line-height: 1.45;
+}
+.shop-specs th {
+  width: 6.6rem;
+  padding-right: 0.85rem;
+  font-family: var(--sans);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.shop-specs td { color: var(--ink-soft); font-size: 0.92rem; }
+.shop-tasting-title {
+  margin: 0 0 0.45rem;
+  font-family: var(--sans);
+  font-size: var(--shop-label-size);
+  font-weight: 500;
+  letter-spacing: var(--shop-label-track);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.shop-tasting-lead {
+  margin: 0 0 0.35rem;
+  color: var(--ink-soft);
+  font-size: 0.96rem;
+  line-height: 1.65;
+}
+.shop-tasting-list { margin: 0; }
+.shop-tasting-list dt {
+  margin: 0.7rem 0 0;
+  font-family: var(--sans);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.shop-tasting-list dd {
+  margin: 0.15rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
 
 /* ---------- bag ---------- */
 
