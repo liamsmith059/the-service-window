@@ -194,6 +194,29 @@ window.SHOP_PRODUCTS = [
       { src: "images/shop/union-steward-tote.webp", alt: "A natural canvas tote hanging from a hook, printed with a Union Steward, Local Wilhelm seal and the words I know my rights. And yours. And his." }
     ],
     options: []
+  },
+  {
+    slug: "kitty-committee-keychain",
+    name: "The Kitty Committee Keychain",
+    price: 14.99,
+    summary: "The board has convened. Motion to sit on your keys: carried.",
+    description: [
+      "Four enamel charms on a gold-tone ring, one for each member of the committee. Larry has the chair, and has held it since 2016.",
+      "Jimmy, Lenny and Freddy are honorary members, held here in loving memory."
+    ],
+    details: [],
+    specs: [
+      { label: "Charms", value: "4 enamel charms" },
+      { label: "Finish", value: "Gold-tone" },
+      { label: "Ring", value: "30 mm split ring" },
+      { label: "Committee", value: "4 (quorum: whoever's awake)" },
+      { label: "Care", value: "Do not leave on keyboard." }
+    ],
+    fineprint: "Committee meetings may be rescheduled without notice for naps.",
+    images: [
+      { src: "images/shop/kitty-committee-keychain.webp", alt: "Four enamel cat-face charms on gold chains, hanging from a gold ring, on white marble." }
+    ],
+    options: []
   }
 
   /* Template for the next product (remove the comment marks, and add a comma after the product above):
