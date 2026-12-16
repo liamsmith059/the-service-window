@@ -380,6 +380,12 @@ body.shop-page {
   overflow: hidden;
   background: var(--shop-photo);
 }
+.shop-card-hit {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.shop-card-stage { position: absolute; inset: 0; }
 .shop-card-img {
   display: block;
   width: 100%;
@@ -387,7 +393,15 @@ body.shop-page {
   object-fit: cover;
   transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.shop-card:hover .shop-card-img { transform: scale(1.03); }
+.shop-card-stage .shop-card-img {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 140ms ease, transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.shop-card-stage .shop-card-img.is-shown { opacity: 1; }
+.shop-card:hover .shop-card-img.is-shown,
+.shop-card:hover .shop-card-hit > .shop-card-img { transform: scale(1.03); }
 .shop-card-peek {
   position: absolute;
   z-index: 1;
@@ -423,21 +437,31 @@ body.shop-page {
     backdrop-filter: none;
   }
 }
-.shop-card-peek img {
+.shop-peek {
   flex: 1 1 0;
   width: 0;
   max-width: 2.35rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.28rem;
+  background: none;
+  line-height: 0;
+  cursor: pointer;
+}
+.shop-peek img {
+  display: block;
+  width: 100%;
   height: auto;
   aspect-ratio: 11 / 12;
   object-fit: cover;
   border-radius: 0.28rem;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28);
 }
-.shop-card-peek img:first-child {
+.shop-peek.is-current img {
   box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.95);
 }
 .shop-card:hover .shop-card-peek,
-.shop-card:focus-within .shop-card-peek { opacity: 1; }
+.shop-card:focus-within .shop-card-peek { opacity: 1; pointer-events: auto; }
 .shop-card-styles {
   margin: 0.28rem 0 0;
   font-family: var(--sans);
@@ -1094,7 +1118,7 @@ body.shop-page {
 /* ---------- touch phones: no header blur (the site rule), and a stacked layout ---------- */
 
 @media (hover: none), (pointer: coarse) {
-  .shop-card-peek { opacity: 1; }
+  .shop-card-peek { opacity: 1; pointer-events: auto; }
 }
 
 @media (hover: none) and (pointer: coarse) {
@@ -1133,7 +1157,7 @@ body.shop-page {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shop-card-img, .shop-btn, .shop-thumb, .shop-card-peek { transition: none; }
+  .shop-card-img, .shop-card-stage .shop-card-img, .shop-btn, .shop-thumb, .shop-card-peek { transition: none; }
   .shop-card:hover .shop-card-img { transform: none; }
   .shop-dots::after { animation: none; content: "..."; }
 }

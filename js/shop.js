@@ -363,25 +363,41 @@
     return new URLSearchParams(window.location.search).get("view") === "all" ? "all" : "featured";
   }
 
+  var CARD_SIZES = "(max-width: 560px) 46vw, (max-width: 900px) 44vw, 22vw";
+
+  function preloadCardImage(image) {
+    if (!image || !image.src) return;
+    var im = new Image();
+    if (image.srcset) {
+      im.srcset = prefixSrcset(image.srcset);
+      im.sizes = CARD_SIZES;
+    }
+    im.src = imgSrc(image);
+  }
+
   function cardNode(item) {
     var p = item.product;
     var variants = item.stacked ? imageVariants(p) : [];
-    var photo = item.image
-      ? el("img", { class: "shop-card-img", src: imgSrc(item.image), alt: "", width: "800", height: "1000", loading: "lazy", decoding: "async" })
-      : null;
-    if (photo) paintSrcset(photo, item.image, "(max-width: 560px) 46vw, (max-width: 900px) 44vw, 22vw");
-    var peek = variants.length
-      ? el("span", { class: "shop-card-peek", "aria-hidden": "true" }, variants.map(function (v) {
-          return el("img", { src: thumbSrc(v.images[0]), alt: "", width: "80", height: "87", loading: "lazy", decoding: "async" });
-        }))
-      : null;
-    var flag = item.soldOut ? "Sold out" : (item.compareAt && item.compareAt > item.price ? "Sale" : (item.badge || ""));
-    var media = el("a", { class: "shop-card-media", href: item.href, tabindex: "-1", "aria-hidden": "true" }, [
-      photo,
-      flag ? el("span", { class: "shop-card-flag", text: flag }) : null,
-      peek
+    var flagText = item.soldOut ? "Sold out" : (item.compareAt && item.compareAt > item.price ? "Sale" : (item.badge || ""));
+    var flagEl = flagText ? el("span", { class: "shop-card-flag", text: flagText }) : null;
+    var photoA = el("img", {
+      class: variants.length ? "shop-card-img is-shown" : "shop-card-img",
+      src: item.image ? imgSrc(item.image) : "",
+      alt: "",
+      width: "800",
+      height: "1000",
+      loading: "lazy",
+      decoding: "async"
+    });
+    if (item.image) paintSrcset(photoA, item.image, CARD_SIZES);
+    var photoB = variants.length ? el("img", { class: "shop-card-img", alt: "", width: "800", height: "1000", decoding: "async" }) : null;
+    var stage = variants.length ? el("span", { class: "shop-card-stage" }, [photoA, photoB]) : photoA;
+    var hit = el("a", { class: "shop-card-hit", href: item.href, tabindex: "-1", "aria-hidden": "true" }, [
+      stage,
+      flagEl
     ]);
-
+    var nameEl = el("a", { class: "shop-card-name", href: item.href, text: item.name });
+    var priceEl = el("p", { class: "shop-card-price" }, [priceNode({ price: item.price, compareAt: item.compareAt })]);
     var plus;
     if (item.soldOut) {
       plus = el("span", { class: "shop-plus is-off", "aria-hidden": "true", text: "+" });
@@ -397,13 +413,132 @@
       });
     }
 
-    return el("li", { class: variants.length ? "shop-card shop-card--styles" : "shop-card" }, [
-      media,
+    var peek = null;
+    if (variants.length) {
+      variants.forEach(function (v) { preloadCardImage(v.images[0]); });
+      var buttons = [];
+      var shown = 0;
+      var resting = true;
+      var top = 0;
+      var token = 0;
+      var frames = [photoA, photoB];
+      var blockNav = false;
+
+      function setRing(index) {
+        buttons.forEach(function (b, i) {
+          var on = i === index;
+          b.classList.toggle("is-current", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      }
+
+      function paintText(name, price, compareAt, badge) {
+        nameEl.textContent = name;
+        priceEl.textContent = "";
+        priceEl.appendChild(priceNode({ price: price, compareAt: compareAt }));
+        if (flagEl && !item.soldOut) {
+          var text = compareAt && compareAt > price ? "Sale" : (badge || "");
+          flagEl.textContent = text;
+          flagEl.hidden = !text;
+        }
+        if (plus && plus.tagName === "A") plus.setAttribute("aria-label", "Choose options for " + name);
+      }
+
+      function paintHrefs(href) {
+        hit.href = href;
+        nameEl.href = href;
+        if (plus && plus.tagName === "A") plus.href = href;
+      }
+
+      function showImage(image) {
+        if (!image) return;
+        var src = imgSrc(image);
+        var my = ++token;
+        if (frames[top].getAttribute("src") === src) return;
+        var next = 1 - top;
+        frames[next].src = src;
+        paintSrcset(frames[next], image, CARD_SIZES);
+        function reveal() {
+          if (my !== token) return;
+          frames[next].classList.remove("is-shown");
+          void frames[next].offsetWidth;
+          frames[next].classList.add("is-shown");
+          frames[top].classList.remove("is-shown");
+          top = next;
+        }
+        if (frames[next].complete && frames[next].naturalWidth > 0) reveal();
+        else frames[next].addEventListener("load", reveal, { once: true });
+      }
+
+      function showStyle(i) {
+        if (!resting && shown === i) return;
+        var v = variants[i];
+        resting = false;
+        shown = i;
+        showImage(v.images[0]);
+        paintText(variantName(p, v), variantPrice(p, v), typeof v.compareAt === "number" ? v.compareAt : null, v.badge || item.badge || "");
+        paintHrefs(productUrl(p, valueLabel(v)));
+        setRing(i);
+      }
+
+      var rest = function () {
+        if (resting) return;
+        resting = true;
+        shown = 0;
+        showImage(item.image || variants[0].images[0]);
+        paintText(item.name, item.price, item.compareAt, item.badge || "");
+        paintHrefs(item.href);
+        setRing(0);
+      };
+
+      buttons = variants.map(function (v, i) {
+        var b = el("button", {
+          type: "button",
+          class: "shop-peek" + (i === 0 ? " is-current" : ""),
+          "aria-pressed": i === 0 ? "true" : "false",
+          "aria-label": variantName(p, v) + ", " + money(variantPrice(p, v))
+        }, [
+          el("img", { src: thumbSrc(v.images[0]), alt: "", width: "80", height: "87", decoding: "async" })
+        ]);
+        b.addEventListener("pointerdown", function (e) {
+          if (e.pointerType === "touch") blockNav = resting || shown !== i;
+        });
+        b.addEventListener("pointerenter", function (e) {
+          if (e.pointerType === "touch") return;
+          showStyle(i);
+        });
+        b.addEventListener("focus", function () { showStyle(i); });
+        b.addEventListener("click", function () {
+          if (blockNav) {
+            blockNav = false;
+            showStyle(i);
+            return;
+          }
+          window.location.href = productUrl(p, valueLabel(v));
+        });
+        return b;
+      });
+      peek = el("span", { class: "shop-card-peek" }, buttons);
+    }
+
+    var card = el("li", { class: variants.length ? "shop-card shop-card--styles" : "shop-card" }, [
+      el("div", { class: "shop-card-media" }, [hit, peek]),
       plus,
-      el("a", { class: "shop-card-name", href: item.href, text: item.name }),
-      el("p", { class: "shop-card-price" }, [priceNode({ price: item.price, compareAt: item.compareAt })]),
+      nameEl,
+      priceEl,
       variants.length ? el("p", { class: "shop-card-styles", text: variants.length + " styles" }) : null
     ]);
+    if (variants.length) {
+      card.addEventListener("pointerleave", function (e) {
+        if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+        rest();
+      });
+      card.addEventListener("focusout", function (e) {
+        if (card.contains(e.relatedTarget)) return;
+        rest();
+      });
+    }
+    return card;
   }
 
   function renderGrid() {
