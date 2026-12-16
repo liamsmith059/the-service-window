@@ -17,6 +17,11 @@
  *   badge        optional short label, shown on the grid tile and the product photo.
  *   category     optional group for the All products shelf: Buckles, Figurines,
  *                Drinkware, or Accessories. Featured uses the list order instead.
+ *   hidden       optional true: the product stays in the catalog for the bag, and is
+ *                left off both shelves.
+ *   addon        optional slug of another product offered as a checkbox on this page.
+ *   services     optional slug of a hidden product whose option values are joke
+ *                add-on services, each with its own price.
  *   images       array of { src, alt }. The first is the grid image and the main product image;
  *                the rest become the thumbnails. Paths are from the site root, no leading slash.
  *                To swap a picture, replace the file in images/shop/ or change its src here.
@@ -145,6 +150,8 @@ window.SHOP_PRODUCTS = [
     name: "The Freedom Buckle",
     price: 999.99,
     badge: "Flagship",
+    addon: "freedom-collection-case",
+    services: "buckle-services",
     summary: "Hand-forged in the fires of liberty. Worn by men who have never once asked for directions.",
     description: [
       "Some belt buckles hold up pants. This one holds up a nation. A bald eagle in aviators, wings fully deployed, talons out, gold cross catching the light, a Star-Spangled Banner streaming off its shoulders, and the Rocky Mountains behind it standing at attention.",
@@ -282,6 +289,40 @@ window.SHOP_PRODUCTS = [
         ]
       }
     ]
+  },
+  {
+    slug: "freedom-collection-case",
+    category: "Buckles",
+    name: "The Freedom Collection Display Case",
+    price: 349.99,
+    summary: "Cherry wood, navy velvet, and a plaque that has already made the introduction.",
+    description: [
+      "The Freedom Collection Display Case is glossy cherry wood with a navy velvet bed. The plaque inside reads American Pride, Collector's Edition. The plaque on the front reads Freedom Collection. The eagle in the photograph is The Freedom Buckle, who does not come in the box.",
+      "The clasp is gold, small, and sure of itself. Side effects include clearing a shelf so the case can have the good light, and telling guests that this is a collection."
+    ],
+    details: [
+      "Glossy cherry wood",
+      "Navy velvet interior",
+      "Holds one buckle",
+      "Buckle sold separately"
+    ],
+    specs: [
+      { label: "Wood", value: "Cherry, high gloss" },
+      { label: "Lining", value: "Navy velvet" },
+      { label: "Plaques", value: "American Pride, Collector's Edition; Freedom Collection" },
+      { label: "Capacity", value: "One buckle. Opinions extra." },
+      { label: "Clasp", value: "Gold-tone" }
+    ],
+    fineprint: "The buckle in the picture has its own page. This is the case.",
+    images: [
+      {
+        src: "images/shop/freedom-collection-case.webp?v=20261216c",
+        thumb: "images/shop/freedom-collection-case-240.webp?v=20261216c",
+        srcset: "images/shop/freedom-collection-case-640.webp?v=20261216c 640w, images/shop/freedom-collection-case.webp?v=20261216c 1000w",
+        alt: "An open cherry-wood display case with navy velvet, a plaque reading American Pride, Collector's Edition, and a front plaque reading Freedom Collection, holding a gold eagle belt buckle."
+      }
+    ],
+    options: []
   },
   {
     slug: "lil-larry",
@@ -496,6 +537,33 @@ window.SHOP_PRODUCTS = [
       { src: "images/shop/kitty-committee-keychain.webp", alt: "Four enamel cat-face charms on gold chains, hanging from a gold ring, on white marble." }
     ],
     options: []
+  },
+  {
+    slug: "buckle-services",
+    hidden: true,
+    name: "Add-on Service",
+    price: 0,
+    summary: "",
+    description: [],
+    details: [],
+    images: [],
+    options: [
+      {
+        name: "Service",
+        values: [
+          { label: "Artisanal Spit Shine, performed by hand", name: "Artisanal Spit Shine, performed by hand", price: 50 },
+          { label: "Bald Eagle Fly-By Delivery, weather permitting", name: "Bald Eagle Fly-By Delivery, weather permitting", price: 1776 },
+          { label: "National Anthem Unboxing, a live a cappella performance while you open the box", name: "National Anthem Unboxing, a live a cappella performance while you open the box", price: 250 },
+          { label: "Buckle Blessing by a Certified Cowboy", name: "Buckle Blessing by a Certified Cowboy", price: 75 },
+          { label: "Extended Warranty, covering rodeos, bar fights with mechanical bulls, and that one wedding", name: "Extended Warranty, covering rodeos, bar fights with mechanical bulls, and that one wedding", price: 199.99 },
+          { label: "Monogram Engraving, your initials, or FREEDOM in all caps if you're shy", name: "Monogram Engraving, your initials, or FREEDOM in all caps if you're shy", price: 89 },
+          { label: "Emotional Support Belt. It comes with the buckle. We figured you'd need one.", name: "Emotional Support Belt. It comes with the buckle. We figured you'd need one.", price: 0.99 },
+          { label: "Gold Leaf Gift Wrap, hand-applied by a guy named Hank", name: "Gold Leaf Gift Wrap, hand-applied by a guy named Hank", price: 420 },
+          { label: "Monthly Buckle Wellness Check-in Call", name: "Monthly Buckle Wellness Check-in Call", price: 29.99, priceLabel: "$29.99/mo" },
+          { label: "Firework Send-off on Delivery", name: "Firework Send-off on Delivery", price: 500 }
+        ]
+      }
+    ]
   }
 
   /* Template for the next product (remove the comment marks, and add a comma after the product above):

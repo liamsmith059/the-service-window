@@ -1,5 +1,5 @@
 (function () {
-  var ASSET_VERSION = "20261216b";
+  var ASSET_VERSION = "20261216c";
   var TITLES = {
     "barbershop.webp": "A Summit",
     "spacex-welding.webp": "The Seam",

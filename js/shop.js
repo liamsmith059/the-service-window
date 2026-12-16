@@ -311,6 +311,7 @@
   function featuredItems() {
     var items = [];
     products.forEach(function (p) {
+      if (p.hidden) return;
       var editionOpt = null;
       if (p.grid === "editions") {
         (p.options || []).forEach(function (opt) {
@@ -349,6 +350,7 @@
   function flatItems() {
     var items = [];
     products.forEach(function (p) {
+      if (p.hidden) return;
       var values = editionValues(p);
       if (values.length > 1) {
         values.forEach(function (v) { items.push(tileFromVariant(p, v)); });
@@ -718,13 +720,45 @@
     var specsSlot = el("div");
     var fineEl = el("p", { class: "shop-fineprint" });
 
+    var pricedVariant = null;
+    var addonProduct = p.addon ? bySlug(p.addon) : null;
+    var servicesProduct = p.services ? bySlug(p.services) : null;
+    var addonInput = null;
+    var serviceInputs = [];
+    var totalEl = null;
+
+    function serviceChoices(prod) {
+      var out = [];
+      if (!prod) return out;
+      (prod.options || []).forEach(function (opt) {
+        (opt.values || []).forEach(function (v) {
+          if (v && typeof v === "object" && typeof v.price === "number") out.push(v);
+        });
+      });
+      return out;
+    }
+
+    function extrasTotal() {
+      var n = 0;
+      if (addonInput && addonInput.checked && addonProduct && !addonProduct.soldOut) n += addonProduct.price;
+      serviceInputs.forEach(function (row) {
+        if (row.input.checked) n += row.value.price;
+      });
+      return n;
+    }
+
     function showPrice(v) {
+      pricedVariant = v;
       var own = v && typeof v === "object" && typeof v.price === "number";
+      var price = variantPrice(p, v) + extrasTotal();
       priceSlot.textContent = "";
       priceSlot.appendChild(priceNode({
-        price: variantPrice(p, v),
+        price: price,
         compareAt: own ? v.compareAt : p.compareAt
       }, true));
+      if (totalEl) {
+        totalEl.textContent = "Total " + money(price);
+      }
     }
 
     function applyCopy(v) {
@@ -855,16 +889,58 @@
       }
       var label = (p.options || []).map(function (opt) { return chosen[opt.name]; }).join(" / ");
       addToBag(p.slug, label, 1);
+      if (addonInput && addonInput.checked && addonProduct && !addonProduct.soldOut) addToBag(addonProduct.slug, "", 1);
+      serviceInputs.forEach(function (row) {
+        if (row.input.checked) addToBag(servicesProduct.slug, valueLabel(row.value), 1);
+      });
       status.textContent = "";
       status.appendChild(document.createTextNode("Added to your bag. "));
       status.appendChild(el("a", { href: root + "shop/cart/", text: "View bag" }));
       status.hidden = false;
     });
 
+    var addonHost = null;
+    var services = serviceChoices(servicesProduct);
+    if ((addonProduct && !addonProduct.soldOut) || services.length) {
+      var bits = [];
+      if (addonProduct && !addonProduct.soldOut) {
+        addonInput = el("input", { class: "shop-addon-input", type: "checkbox" });
+        addonInput.addEventListener("change", function () { showPrice(pricedVariant); });
+        bits.push(el("label", { class: "shop-addon-label" }, [
+          addonInput,
+          el("span", { text: "Add " + addonProduct.name.replace(/^The /, "the ") + " (+" + money(addonProduct.price) + ")" })
+        ]));
+      }
+      if (services.length) {
+        var serviceList = el("ul", { class: "shop-services-list" });
+        services.forEach(function (v) {
+          var input = el("input", { class: "shop-addon-input", type: "checkbox" });
+          input.addEventListener("change", function () { showPrice(pricedVariant); });
+          serviceInputs.push({ input: input, value: v });
+          var shown = v.priceLabel || money(v.price);
+          serviceList.appendChild(el("li", null, [
+            el("label", { class: "shop-addon-label" }, [
+              input,
+              el("span", { text: (v.name || valueLabel(v)) + " (" + shown + ")" })
+            ])
+          ]));
+        });
+        bits.push(el("details", { class: "shop-services" }, [
+          el("summary", { class: "shop-services-summary", text: "Add-on Services" }),
+          serviceList
+        ]));
+      }
+      totalEl = el("p", { class: "shop-addon-total", "aria-live": "polite" });
+      bits.push(totalEl);
+      addonHost = el("div", { class: "shop-addons" }, bits);
+      showPrice(pricedVariant);
+    }
+
     var info = el("div", { class: "shop-info" }, [
       el("div", { class: "shop-title-row" }, [titleEl, priceSlot]),
       summaryEl,
       optionsHost,
+      addonHost,
       inBox,
       error,
       add,
