@@ -909,6 +909,15 @@ a { color: inherit; }
   }
 }
 
+/* Homepage: the name stands alone, with the chevron as a quiet scroll hint. */
+.home-hero .hero-overlay {
+  padding-bottom: clamp(2.6rem, 7vh, 4.5rem);
+}
+.home-hero .hero-scroll {
+  margin-top: clamp(1.05rem, 2.4vh, 1.6rem);
+  padding: 0.15rem 0.45rem;
+}
+
 .hero-replay {
   position: absolute;
   z-index: 3;
