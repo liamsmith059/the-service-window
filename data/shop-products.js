@@ -15,6 +15,8 @@
  *   fineprint    optional line under the description. If omitted, the page uses the
  *                default "ships to nowhere" line.
  *   badge        optional short label, shown on the grid tile and the product photo.
+ *   category     optional group for the All products shelf: Buckles, Figurines,
+ *                Drinkware, or Accessories. Featured uses the list order instead.
  *   images       array of { src, alt }. The first is the grid image and the main product image;
  *                the rest become the thumbnails. Paths are from the site root, no leading slash.
  *                To swap a picture, replace the file in images/shop/ or change its src here.
@@ -40,6 +42,9 @@
  *                    price: 49.99,               optional price for this variant; omit to use the product price
  *                    summary: "One line.",       optional, replaces the product summary while chosen
  *                    description: ["..."],       optional paragraphs, replace the product description while chosen
+ *                    badge: "Limited Edition",   optional, replaces the product badge while chosen
+ *                    specs: [ { label, value } ], optional, replaces the specifications while chosen
+ *                    fineprint: "...",           optional, replaces the fine print while chosen
  *                    slug: "police",             optional URL key; otherwise derived from the label
  *                    swatch: "#1d2a4a",          optional colour chip, used when the value has no picture
  *                    images: [ { src, alt, thumb, srcset } ],
@@ -58,6 +63,7 @@ window.SHOP_SETTINGS = {
 window.SHOP_PRODUCTS = [
   {
     slug: "lil-wilhelm",
+    category: "Figurines",
     name: "Lil Wilhelm, Series 01 Blind Box",
     price: 49.99,
     summary: "A vinyl collectible in a costume, in a box that will not say which.",
@@ -135,6 +141,7 @@ window.SHOP_PRODUCTS = [
   },
   {
     slug: "freedom-buckle",
+    category: "Buckles",
     name: "The Freedom Buckle",
     price: 999.99,
     badge: "Flagship",
@@ -158,10 +165,127 @@ window.SHOP_PRODUCTS = [
     images: [
       { src: "images/shop/freedom-buckle.webp?v=20261209t", alt: "A large gold belt buckle of a bald eagle in aviators, wings spread, wearing a flag and a gold cross, with the Rocky Mountains behind it." }
     ],
-    options: []
+    options: [
+      {
+        name: "Edition",
+        preselect: true,
+        values: [
+          {
+            label: "Freedom",
+            name: "The Freedom Buckle",
+            price: 999.99,
+            badge: "Flagship",
+            summary: "Hand-forged in the fires of liberty. Worn by men who have never once asked for directions.",
+            description: [
+              "Some belt buckles hold up pants. This one holds up a nation. A bald eagle in aviators, wings fully deployed, talons out, gold cross catching the light, a Star-Spangled Banner streaming off its shoulders, and the Rocky Mountains behind it standing at attention.",
+              "Every buckle is plated in real gold, because fake gold is how the other guys do it. Wearing it adds approximately four inches to your height and forty years to your handshake. Side effects include spontaneous fireworks, unprompted eagle screeches when walking into a room, and strangers calling you 'sir' at gas stations."
+            ],
+            specs: [
+              { label: "Plating", value: "Genuine 24K gold (yes, really)" },
+              { label: "Weight", value: "31 lbs 4 oz (14.2 kg). Belt sold separately; suspenders strongly recommended" },
+              { label: "Dimensions", value: "4.5 in x 3 in of pure freedom" },
+              { label: "Eagle sunglasses", value: "Polarized, UV400" },
+              { label: "Materials", value: "Solid brass core, enamel, liberty" },
+              { label: "Compatible belts", value: "2 in wide minimum, reinforced" },
+              { label: "Origin", value: "Forged on the Fourth of July" },
+              { label: "Warranty", value: "Lifetime (yours or the eagle's, whichever is longer)" }
+            ],
+            fineprint: "Not responsible for metal detectors, airport security, or sudden urges to buy a pickup truck. Do not wear while swimming.",
+            images: [
+              { src: "images/shop/freedom-buckle.webp?v=20261209t", alt: "A large gold belt buckle of a bald eagle in aviators, wings spread, wearing a flag and a gold cross, with the Rocky Mountains behind it." }
+            ]
+          },
+          {
+            label: "Moose",
+            name: "The Moose Buckle",
+            price: 1249.99,
+            badge: "Limited Edition",
+            summary: "Antlers, aviators, a flag cape, and a canoe that knows its place.",
+            description: [
+              "The Moose Buckle has taken the lake and has not asked whose it was. Aviators, a flag worn as a cape, a gold chain with a cross, and a canoe waiting in case the sunset needs company.",
+              "Limited edition, which is what we call it when the antlers would not fit on a smaller buckle. Heavier than the flagship, on account of the opinions."
+            ],
+            specs: [
+              { label: "Plating", value: "Genuine 24K gold (the antlers insisted)" },
+              { label: "Weight", value: "38 lbs 2 oz. The canoe is not included. The attitude is." },
+              { label: "Sunglasses", value: "Polarized, lake-tested" },
+              { label: "Cape", value: "One flag, worn properly" },
+              { label: "Origin", value: "A lake that did not file a complaint" },
+              { label: "Warranty", value: "Lifetime, or until the ice goes out" }
+            ],
+            fineprint: "Not responsible for low doorways, chandeliers, or canoes that were not invited.",
+            images: [
+              {
+                src: "images/shop/moose-buckle.webp?v=20261209x",
+                thumb: "images/shop/moose-buckle-240.webp?v=20261209x",
+                srcset: "images/shop/moose-buckle-640.webp?v=20261209x 640w, images/shop/moose-buckle.webp?v=20261209x 1000w",
+                alt: "A gold belt buckle of a moose in aviators, wearing a Canadian flag as a cape and a gold chain, with a lake and a canoe behind it."
+              }
+            ]
+          },
+          {
+            label: "Goose",
+            name: "The Goose Buckle",
+            price: 879.99,
+            badge: "Limited Edition",
+            summary: "A Canada goose, in aviators, already on the way.",
+            description: [
+              "The Goose Buckle does not land. Aviators, a flag worn as a scarf, wings out, and a lake below that has been informed. Honking is sold separately.",
+              "Limited edition. Side effects include strangers yielding the sidewalk, and an urge to migrate somewhere more expensive."
+            ],
+            specs: [
+              { label: "Plating", value: "Genuine 24K gold" },
+              { label: "Altitude", value: "Decorative" },
+              { label: "Sunglasses", value: "Polarized, UV400, honk-resistant" },
+              { label: "Scarf", value: "One flag, in flight" },
+              { label: "Origin", value: "Already left" },
+              { label: "Warranty", value: "Lifetime, provided you do not ask it to land" }
+            ],
+            fineprint: "Not responsible for golf courses, sidewalks, or sudden honking in quiet rooms.",
+            images: [
+              {
+                src: "images/shop/goose-buckle.webp?v=20261209x",
+                thumb: "images/shop/goose-buckle-240.webp?v=20261209x",
+                srcset: "images/shop/goose-buckle-640.webp?v=20261209x 640w, images/shop/goose-buckle.webp?v=20261209x 1000w",
+                alt: "A gold belt buckle of a Canada goose in flight, in aviators, with a Canadian flag worn as a scarf, over a lake at sunset."
+              }
+            ]
+          },
+          {
+            label: "Beaver",
+            name: "The Beaver Buckle",
+            price: 1149.99,
+            badge: "Limited Edition",
+            summary: "A cottage, a flag float, and a beer that says Canadian.",
+            description: [
+              "The Beaver Buckle has clocked out. A flag float, aviators, a gold maple leaf, a cigar, and a can that has already introduced itself. The cottage is doing the work in the background.",
+              "Limited edition, in the sense that the float only holds one. The beaver is not swimming. You should not either."
+            ],
+            specs: [
+              { label: "Plating", value: "Genuine 24K gold" },
+              { label: "Float", value: "Flag, one occupant" },
+              { label: "Beverage", value: "Canadian, theoretically" },
+              { label: "Cigar", value: "Lit, for display" },
+              { label: "Cottage", value: "Included in the picture only" },
+              { label: "Warranty", value: "Lifetime, or until the ice-out" }
+            ],
+            fineprint: "Not responsible for cottage envy, wet belts, or finishing the beer.",
+            images: [
+              {
+                src: "images/shop/beaver-buckle.webp?v=20261209x",
+                thumb: "images/shop/beaver-buckle-240.webp?v=20261209x",
+                srcset: "images/shop/beaver-buckle-640.webp?v=20261209x 640w, images/shop/beaver-buckle.webp?v=20261209x 1000w",
+                alt: "A gold belt buckle of a beaver lounging on a Canadian-flag float, in aviators, with a beer can, a cigar, and a cottage."
+              }
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     slug: "lil-larry",
+    category: "Figurines",
     name: "Lil Larry",
     price: 49.99,
     summary: "A calico in a costume. The box decides the rest.",
@@ -268,6 +392,7 @@ window.SHOP_PRODUCTS = [
   },
   {
     slug: "bench-warrant-ipa",
+    category: "Drinkware",
     name: "Bench Warrant IPA",
     price: 3.99,
     summary: "A hazy India pale ale in a tall can, issued by order of the court.",
@@ -305,6 +430,7 @@ window.SHOP_PRODUCTS = [
   },
   {
     slug: "plea-court-mug",
+    category: "Drinkware",
     name: "Plea Court Mug",
     price: 19.99,
     summary: "An 11 oz mug that will not call the list until it has had coffee.",
@@ -327,6 +453,7 @@ window.SHOP_PRODUCTS = [
   },
   {
     slug: "union-steward-tote",
+    category: "Accessories",
     name: "Union Steward Tote",
     price: 24.99,
     summary: "A canvas tote that has read the agreement, and will tell you so.",
@@ -348,6 +475,7 @@ window.SHOP_PRODUCTS = [
   },
   {
     slug: "kitty-committee-keychain",
+    category: "Accessories",
     name: "The Kitty Committee Keychain",
     price: 14.99,
     summary: "The board has convened. Motion to sit on your keys: carried.",

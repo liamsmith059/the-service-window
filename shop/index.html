@@ -32,8 +32,8 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="../css/styles.css?v=20261209w">
-  <link rel="stylesheet" href="../css/shop.css?v=20261209w">
+  <link rel="stylesheet" href="../css/styles.css?v=20261209x">
+  <link rel="stylesheet" href="../css/shop.css?v=20261209x">
 </head>
 <body class="shop-page" data-shop-page="grid" data-root="../">
   <a class="skip" href="#content">Skip to the shop</a>
@@ -63,10 +63,13 @@
           <p class="shop-hero-lede">A small range of goods for the discerning household. Browse freely, fill a bag, and attempt a checkout. The cash register is still being located.</p>
         </section>
         <div class="shop-section-bar">
-          <h2 class="shop-section-title">All products</h2>
+          <div class="shop-views" role="tablist" aria-label="How the shelf is arranged">
+            <button type="button" class="shop-view" id="shop-view-featured" data-shop-view="featured" role="tab" aria-selected="true" aria-controls="shop-grid">Featured</button>
+            <button type="button" class="shop-view" id="shop-view-all" data-shop-view="all" role="tab" aria-selected="false" aria-controls="shop-grid">All products</button>
+          </div>
           <a class="shop-link" href="cart/">View bag</a>
         </div>
-        <ul class="shop-grid" id="shop-grid" aria-label="Products"></ul>
+        <div id="shop-grid"></div>
         <noscript><p class="shop-empty">The shop needs JavaScript to show its shelves. The shelves are otherwise fine.</p></noscript>
       </div>
       <p class="shop-rail shop-rail--right" aria-hidden="true">Open for browsing only</p>
@@ -81,7 +84,7 @@
   <p>Open for browsing only</p>
 </footer>
 
-  <script src="../data/shop-products.js?v=20261209w"></script>
-  <script src="../js/shop.js?v=20261209w"></script>
+  <script src="../data/shop-products.js?v=20261209x"></script>
+  <script src="../js/shop.js?v=20261209x"></script>
 </body>
 </html>

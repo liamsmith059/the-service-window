@@ -46,8 +46,13 @@ and Wizard. The bag stores the chosen label and shows the variant name, for exam
 Pictured editions share one shop card. Hovering the card, or moving keyboard focus onto it,
 shows a small strip of the editions. A touch screen shows that strip all the time, and the card
 also says how many styles there are. The product page uses thumbnail buttons. Choosing one swaps
-the picture and, when the edition sets them, the name, price and description. Add to bag keeps
-the edition that was chosen.
+the picture and, when the edition sets them, the name, price, description, badge and specifications.
+Add to bag keeps the edition that was chosen. Lil Wilhelm, Lil Larry, and the belt buckles
+(Freedom, Moose, Goose, Beaver) each use one card this way.
+
+The shop listing has two shelves. Featured, the default, is one card per product. All products
+lists every edition on its own tile, in groups: Buckles, Figurines, Drinkware, Accessories.
+A tile opens the same product page with that edition already selected.
 
 Set `grid: "editions"` only when you want one shop tile per edition instead. Each of those tiles
 uses that edition's picture and opens `/shop/product/?p=<slug>&edition=<edition>` with that
