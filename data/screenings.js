@@ -862,6 +862,40 @@ window.SCREENINGS = [
     "posterHeight": 720
   },
   {
+    "slug": "the-dark-knight",
+    "type": "film",
+    "title": "The Dark Knight",
+    "year": 2008,
+    "director": "Christopher Nolan",
+    "runtime": 152,
+    "genres": [
+      "Action",
+      "Crime",
+      "Thriller"
+    ],
+    "rating": 9,
+    "posterAlt": "Official theatrical poster for The Dark Knight (2008).",
+    "posterWidth": 480,
+    "posterHeight": 720
+  },
+  {
+    "slug": "the-green-mile",
+    "type": "film",
+    "title": "The Green Mile",
+    "year": 1999,
+    "director": "Frank Darabont",
+    "runtime": 189,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Fantasy"
+    ],
+    "rating": 8,
+    "posterAlt": "Official theatrical poster for The Green Mile (1999).",
+    "posterWidth": 480,
+    "posterHeight": 720
+  },
+  {
     "slug": "true-detective-s1",
     "type": "tv",
     "title": "True Detective (Season 1)",
