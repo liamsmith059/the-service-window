@@ -8,7 +8,7 @@
 (function () {
   "use strict";
 
-  var ASSET_VERSION = "20261216f";
+  var ASSET_VERSION = "20261216g";
 
   function bust(url) {
     if (!url) return url;
@@ -163,14 +163,30 @@
       var link = document.createElement("a");
       link.className = "recent-item";
       link.href = item.href;
+      if (item.img) {
+        var frame = document.createElement("span");
+        frame.className = "recent-thumb";
+        var pic = document.createElement("img");
+        pic.src = bust(item.img);
+        pic.alt = "";
+        pic.width = 64;
+        pic.height = 64;
+        pic.decoding = "async";
+        if (item.kind === "Drink") pic.className = "is-label";
+        frame.appendChild(pic);
+        link.appendChild(frame);
+      }
+      var copy = document.createElement("span");
+      copy.className = "recent-copy";
       var kind = document.createElement("span");
       kind.className = "recent-kind";
       kind.textContent = item.kind;
       var title = document.createElement("span");
       title.className = "recent-title";
       title.textContent = item.title;
-      link.appendChild(kind);
-      link.appendChild(title);
+      copy.appendChild(kind);
+      copy.appendChild(title);
+      link.appendChild(copy);
       row.appendChild(link);
     });
   }
