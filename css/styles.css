@@ -2114,7 +2114,7 @@ main [id] {
   .header-actions { flex: none; }
 }
 
-/* Pull-string lamp theme toggle */
+/* Sun / moon theme toggle. Same button size as the old lamp. */
 .theme-lamp {
   position: relative;
   display: inline-flex;
@@ -2131,157 +2131,54 @@ main [id] {
   overflow: visible;
   transition: background-color 180ms ease, border-color 180ms ease;
 }
-.theme-lamp::before {
-  content: "";
-  position: absolute;
-  inset: -0.35rem;
-  border-radius: 999px;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(
-    circle at 46% 44%,
-    rgba(255, 214, 112, 0.48) 0%,
-    rgba(245, 178, 66, 0.22) 38%,
-    rgba(245, 178, 66, 0.06) 62%,
-    transparent 74%
-  );
-  transition: opacity 240ms ease;
-}
-:root[data-theme="dark"] .theme-lamp::before {
-  opacity: 1;
-  animation: lamp-glow-pulse 4s ease-in-out infinite;
-}
 @media (hover: hover) and (pointer: fine) {
   .theme-lamp:hover {
     background: color-mix(in srgb, var(--ink) 6%, transparent);
     border-color: var(--line);
   }
   :root[data-theme="dark"] .theme-lamp:hover {
-    background: rgba(255, 218, 128, 0.07);
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
     border-color: transparent;
   }
 }
-
-.lamp-svg {
-  position: relative;
+.theme-icon {
   display: block;
-  width: 2.35rem;
-  height: 2.35rem;
+  width: 1.35rem;
+  height: 1.35rem;
   overflow: visible;
 }
-.lamp-aura {
-  opacity: 0;
-  transform-origin: 20px 20px;
-  transition: opacity 240ms ease;
+.theme-spin {
+  transform-origin: 12px 12px;
+  transform: rotate(0deg);
 }
-.lamp-cone {
-  opacity: 0;
-  transition: opacity 240ms ease;
-}
-.lamp-bulb {
-  fill: var(--shot);
-  stroke: var(--ink);
-  stroke-width: 1.35;
-  transition: fill 220ms ease, stroke 220ms ease, filter 220ms ease;
-}
-.lamp-bulb-core {
-  fill: #fff8e1;
-  opacity: 0;
-  transition: opacity 220ms ease;
-}
-.lamp-stem,
-.lamp-base,
-.lamp-shade,
-.lamp-shade-trim,
-.lamp-cord {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: stroke 220ms ease, fill 220ms ease;
-}
-.lamp-shade {
-  fill: var(--bg);
-}
-.lamp-shade-trim {
-  stroke-width: 1.1;
-  stroke: var(--gold);
-}
-.lamp-cord {
-  stroke-width: 1.35;
-  stroke: var(--ink-soft);
-}
-.lamp-knob {
-  fill: var(--gold);
-  stroke: var(--ink);
-  stroke-width: 1.15;
-  transition: fill 220ms ease, stroke 220ms ease;
-}
-.lamp-chain {
-  transform-origin: 28.5px 12px;
-}
-
-/* Lit state in dark mode */
-:root[data-theme="dark"] .lamp-aura {
-  opacity: 1;
-  animation: lamp-glow-pulse 4s ease-in-out infinite;
-}
-:root[data-theme="dark"] .lamp-cone {
+.theme-rays {
+  transform-origin: 12px 12px;
+  transform: scale(1);
   opacity: 1;
 }
-:root[data-theme="dark"] .lamp-bulb {
-  fill: #ffd870;
-  stroke: #ffebb0;
-  filter:
-    drop-shadow(0 0 5px rgba(255, 212, 96, 0.95))
-    drop-shadow(0 0 11px rgba(245, 168, 42, 0.7));
+.theme-mask-cut {
+  transform: translate(9px, -8px);
 }
-:root[data-theme="dark"] .lamp-bulb-core {
-  opacity: 0.95;
+.theme-disc { fill: currentColor; }
+:root[data-theme="dark"] .theme-rays {
+  transform: scale(0.35);
+  opacity: 0;
 }
-:root[data-theme="dark"] .lamp-shade {
-  fill: #2c2317;
-  stroke: #e4c686;
+:root[data-theme="dark"] .theme-mask-cut {
+  transform: translate(0, 0);
 }
-:root[data-theme="dark"] .lamp-shade-trim {
-  stroke: #f3d999;
+html.theme-ready .theme-spin {
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-:root[data-theme="dark"] .lamp-stem,
-:root[data-theme="dark"] .lamp-base {
-  stroke: #d7c39a;
+html.theme-ready .theme-rays,
+html.theme-ready .theme-mask-cut {
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1), opacity 500ms ease;
 }
-:root[data-theme="dark"] .lamp-cord {
-  stroke: #d2c8b8;
-}
-:root[data-theme="dark"] .lamp-knob {
-  fill: #e8c77a;
-  stroke: #f6e7c1;
-}
-
-/* Pull animation */
-.theme-lamp.is-pulling .lamp-chain {
-  animation: lamp-pull 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes lamp-pull {
-  0% { transform: translateY(0); }
-  38% { transform: translateY(6.4px); }
-  68% { transform: translateY(-0.9px); }
-  85% { transform: translateY(0.35px); }
-  100% { transform: translateY(0); }
-}
-
-@keyframes lamp-glow-pulse {
-  0%, 100% { opacity: 0.85; transform: scale(0.97); }
-  50% { opacity: 1; transform: scale(1.06); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .theme-lamp.is-pulling .lamp-chain,
-  :root[data-theme="dark"] .lamp-aura,
-  :root[data-theme="dark"] .theme-lamp::before {
-    animation: none !important;
+  html.theme-ready .theme-spin,
+  html.theme-ready .theme-rays,
+  html.theme-ready .theme-mask-cut {
+    transition: none;
   }
 }
 
@@ -2377,29 +2274,8 @@ body.has-hero .site-header:not(.is-scrolled) .desk-sub a:focus-visible {
   text-shadow: none;
 }
 
-:root:not([data-theme="dark"]) body.has-hero .site-header:not(.is-scrolled) .lamp-stem,
-:root:not([data-theme="dark"]) body.has-hero .site-header:not(.is-scrolled) .lamp-base,
-:root:not([data-theme="dark"]) body.has-hero .site-header:not(.is-scrolled) .lamp-shade,
-:root:not([data-theme="dark"]) body.has-hero .site-header:not(.is-scrolled) .lamp-cord {
-  stroke: #f6f2ea;
-}
-
-:root:not([data-theme="dark"]) body.has-hero .site-header:not(.is-scrolled) .lamp-shade {
-  fill: rgba(246, 242, 234, 0.14);
-}
-
-:root:not([data-theme="dark"]) body.has-hero .site-header:not(.is-scrolled) .lamp-shade-trim {
-  stroke: #e2c58a;
-}
-
-:root:not([data-theme="dark"]) body.has-hero .site-header:not(.is-scrolled) .lamp-bulb {
-  fill: rgba(246, 242, 234, 0.22);
-  stroke: #f6f2ea;
-}
-
-:root:not([data-theme="dark"]) body.has-hero .site-header:not(.is-scrolled) .lamp-knob {
-  fill: #e2c58a;
-  stroke: #f6f2ea;
+:root:not([data-theme="dark"]) body.has-hero .site-header:not(.is-scrolled) .theme-lamp {
+  color: #f6f2ea;
 }
 
 @media (hover: hover) and (pointer: fine) {

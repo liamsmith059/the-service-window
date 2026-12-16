@@ -25,9 +25,8 @@
 
   var themeBtn = document.getElementById("theme-toggle");
   if (themeBtn) {
-    var pulling = false;
-    var pullSwitchTimer = 0;
-    var pullDoneTimer = 0;
+    var spin = themeBtn.querySelector(".theme-spin");
+    var angle = 0;
     var motionReduced = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
     function applyTheme(theme) {
@@ -43,34 +42,20 @@
 
     function commitToggle() {
       var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      if (!(motionReduced && motionReduced.matches) && spin) {
+        angle += next === "light" ? 360 : -360;
+        spin.style.transform = "rotate(" + angle + "deg)";
+      }
       applyTheme(next);
       try { localStorage.setItem("sw-theme", next); } catch (err) { /* storage may be blocked */ }
     }
 
     applyTheme(document.documentElement.getAttribute("data-theme") || "light");
-
-    themeBtn.addEventListener("click", function () {
-      if (motionReduced && motionReduced.matches) {
-        commitToggle();
-        return;
-      }
-      if (pulling) return;
-      pulling = true;
-      window.clearTimeout(pullSwitchTimer);
-      window.clearTimeout(pullDoneTimer);
-      themeBtn.classList.remove("is-pulling");
-      void themeBtn.offsetWidth;
-      themeBtn.classList.add("is-pulling");
-
-      pullSwitchTimer = window.setTimeout(function () {
-        commitToggle();
-      }, 410);
-
-      pullDoneTimer = window.setTimeout(function () {
-        themeBtn.classList.remove("is-pulling");
-        pulling = false;
-      }, 500);
+    window.requestAnimationFrame(function () {
+      document.documentElement.classList.add("theme-ready");
     });
+
+    themeBtn.addEventListener("click", commitToggle);
 
     var saved = null;
     try { saved = localStorage.getItem("sw-theme"); } catch (err) { saved = null; }
