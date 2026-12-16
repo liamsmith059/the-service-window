@@ -37,17 +37,24 @@ Optional fields, rendered on the product page when present:
 ## Variants (editions, colours, sizes)
 
 A product's `options` can use plain strings (`"M"`) or objects. An object value can carry its own
-`images` (the gallery swaps when it is chosen), a `swatch` colour chip, and an `inBox` list shown as
-"You might get". Lil Wilhelm uses this for its Cowboy, Police, Hot Dog and Court Clerk editions.
-The chosen value is what shows in the bag and at checkout, e.g. "Lil Wilhelm, Series 01 Blind Box (Court Clerk)".
+`images` (the gallery swaps when it is chosen), a `swatch` colour chip, an `inBox` list shown as
+"You might get", and its own `name`, `price`, `summary` and `description`. Lil Wilhelm uses this
+for Cowboy, Police, Hot Dog and Court Clerk. Lil Larry uses it for Exorcist, Christmas, Halloween
+and Wizard. The bag stores the chosen label and shows the variant name, for example
+"Lil Wilhelm, Series 01 Blind Box (Court Clerk)".
 
-Set `grid: "editions"` on a product to list one shop tile per edition instead of one tile for
-the whole product. Each tile uses that edition's picture and opens
-`/shop/product/?p=<slug>&edition=<edition>` with that edition already selected. The edition key
-is the value's `slug` when it has one, otherwise the label in lowercase with spaces and
-punctuation removed. Hot Dog is `edition=hotdog`. Court Clerk sets `slug: "clerk"`, so its tile
-opens `edition=clerk`. The visitor can still switch editions on the product page. The grid does
-not swap pictures on hover.
+Pictured editions share one shop card. Hovering the card, or moving keyboard focus onto it,
+shows a small strip of the editions. A touch screen shows that strip all the time, and the card
+also says how many styles there are. The product page uses thumbnail buttons. Choosing one swaps
+the picture and, when the edition sets them, the name, price and description. Add to bag keeps
+the edition that was chosen.
+
+Set `grid: "editions"` only when you want one shop tile per edition instead. Each of those tiles
+uses that edition's picture and opens `/shop/product/?p=<slug>&edition=<edition>` with that
+edition already selected. The edition key is the value's `slug` when it has one, otherwise the
+label in lowercase with spaces and punctuation removed. Hot Dog is `edition=hotdog`. Court Clerk
+sets `slug: "clerk"`, so it is `edition=clerk`. Lil Wilhelm and Lil Larry do not set this: they
+are one card each.
 
 ## Swap a picture
 

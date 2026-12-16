@@ -23,19 +23,29 @@
  *   grid         optional "editions": the shop grid shows one tile per value of the Edition
  *                option (or the first option, if none is named Edition). Each tile uses that
  *                value's first picture, is named "<product> (<Edition>)", and links to
- *                /shop/product/?p=<slug>&edition=<edition>. The edition key is the value's
- *                slug when it has one, otherwise the label in lowercase with spaces and
- *                punctuation removed. Hot Dog is edition=hotdog. Court Clerk sets slug
- *                "clerk", so it is edition=clerk. The product page still lets the visitor
- *                switch editions. Omit this to show one tile for the product.
+ *                /shop/product/?p=<slug>&edition=<edition>. Omit this, which is the usual
+ *                choice: one tile for the product. When an Edition's values carry their own
+ *                pictures, that one tile previews them (a thumbnail strip on hover, on
+ *                keyboard focus, and always on a touch screen) and says how many styles
+ *                there are. The product page still lets the visitor switch editions.
+ *                The edition key is the value's slug when it has one, otherwise the label
+ *                in lowercase with spaces and punctuation removed. Hot Dog is edition=hotdog.
+ *                Court Clerk sets slug "clerk", so it is edition=clerk.
  *   options      array of { name, values, preselect }. Use [] for a product with nothing to choose
  *                (its "+" on the grid then adds it to the bag straight away). Every option must be
  *                chosen before add to bag; with preselect: true the first value starts chosen.
  *                A value is either a plain string ("M") or an object for a variant:
- *                  { label: "Police",            the text shown on the button and in the bag
+ *                  { label: "Police",            the text on the button; the bag stores this
+ *                    name: "Lil Wilhelm, ...",   optional title on the product page and in the bag
+ *                    price: 49.99,               optional price for this variant; omit to use the product price
+ *                    summary: "One line.",       optional, replaces the product summary while chosen
+ *                    description: ["..."],       optional paragraphs, replace the product description while chosen
  *                    slug: "police",             optional URL key; otherwise derived from the label
- *                    swatch: "#1d2a4a",          optional colour chip beside the label
- *                    images: [ { src, alt } ],   optional: swaps the whole gallery when chosen
+ *                    swatch: "#1d2a4a",          optional colour chip, used when the value has no picture
+ *                    images: [ { src, alt, thumb, srcset } ],
+ *                                              optional: swaps the whole gallery when chosen.
+ *                                              thumb is a smaller file for strips and buttons.
+ *                                              srcset is the usual list, paths from the site root.
  *                    inBox: [ "Party Mode" ] }   optional: the "You might get" list for this variant
  *
  * Order here is the order on the grid. Copy the template at the bottom to add another product.
@@ -65,7 +75,6 @@ window.SHOP_PRODUCTS = [
       { src: "images/shop/lil-wilhelm-figure.webp", alt: "Close-up of the Lil Wilhelm Cowboy figure on its own: curly hair under a brown cowboy hat, camo jacket, white tee and a can of beer." },
       { src: "images/shop/lil-wilhelm-box.webp", alt: "The Lil Wilhelm Cowboy Series 01 box. It shows five modes: Party Mode in sunglasses, Wink Mode, Chill Mode in a camp chair, Back View, and a mystery silhouette marked Rare." }
     ],
-    grid: "editions",
     options: [
       {
         name: "Edition",
@@ -73,6 +82,8 @@ window.SHOP_PRODUCTS = [
         values: [
           {
             label: "Cowboy",
+            name: "Lil Wilhelm, Series 01 Blind Box (Cowboy)",
+            price: 49.99,
             swatch: "#7a5230",
             inBox: ["Party Mode", "Wink Mode", "Chill Mode", "Back View", "Rare ?"],
             images: [
@@ -83,6 +94,8 @@ window.SHOP_PRODUCTS = [
           },
           {
             label: "Police",
+            name: "Lil Wilhelm, Series 01 Blind Box (Police)",
+            price: 49.99,
             swatch: "#1f2a48",
             inBox: ["Party Mode", "Coffee Mode", "Radio Mode", "Back View", "Rare ?"],
             images: [
@@ -93,6 +106,8 @@ window.SHOP_PRODUCTS = [
           },
           {
             label: "Hot Dog",
+            name: "Lil Wilhelm, Series 01 Blind Box (Hot Dog)",
+            price: 49.99,
             swatch: "#c23b2e",
             inBox: ["Served Mode", "Relaxed Mode", "Grill Mode", "Back View", "Rare ?"],
             images: [
@@ -103,6 +118,8 @@ window.SHOP_PRODUCTS = [
           },
           {
             label: "Court Clerk",
+            name: "Lil Wilhelm, Series 01 Blind Box (Court Clerk)",
+            price: 49.99,
             slug: "clerk",
             swatch: "#2c2c2c",
             inBox: ["Work Mode", "Gavel Mode", "Document Mode", "Back View", "Rare ?"],
@@ -142,6 +159,112 @@ window.SHOP_PRODUCTS = [
       { src: "images/shop/freedom-buckle.webp?v=20261209t", alt: "A large gold belt buckle of a bald eagle in aviators, wings spread, wearing a flag and a gold cross, with the Rocky Mountains behind it." }
     ],
     options: []
+  },
+  {
+    slug: "lil-larry",
+    name: "Lil Larry",
+    price: 49.99,
+    summary: "A calico in a costume. The box decides the rest.",
+    description: [
+      "Lil Larry is a vinyl collectible who has run the house since 2016 and has now agreed to be merchandise. She comes in four editions. You pick the edition. The box picks the mood."
+    ],
+    details: [
+      "Vinyl collectible figure",
+      "Blind box, four editions",
+      "Five modes per edition, one of them marked Rare"
+    ],
+    images: [
+      {
+        src: "images/shop/lil-larry-exorcist.webp?v=20261209v",
+        thumb: "images/shop/lil-larry-exorcist-240.webp?v=20261209v",
+        srcset: "images/shop/lil-larry-exorcist-640.webp?v=20261209v 640w, images/shop/lil-larry-exorcist.webp?v=20261209v 1000w",
+        alt: "Lil Larry, Exorcist Edition: a calico cat in a black robe and purple stole, holding a crucifix and a Holy Bible, beside the Exorcist Edition box."
+      }
+    ],
+    options: [
+      {
+        name: "Edition",
+        preselect: true,
+        values: [
+          {
+            label: "Exorcist",
+            name: "Lil Larry, Exorcist Edition",
+            price: 49.99,
+            summary: "A crucifix, a Holy Bible, and very little interest in being saved.",
+            description: [
+              "Lil Larry, Exorcist Edition, has the robe, the crucifix and a Holy Bible she has not opened. She already knows how she feels about it.",
+              "The box may hold Priest, Possessed, Holy Water, Cross, or the Rare it will not name."
+            ],
+            inBox: ["Priest Mode", "Possessed Mode", "Holy Water Mode", "Cross Mode", "Rare ?"],
+            images: [
+              {
+                src: "images/shop/lil-larry-exorcist.webp?v=20261209v",
+                thumb: "images/shop/lil-larry-exorcist-240.webp?v=20261209v",
+                srcset: "images/shop/lil-larry-exorcist-640.webp?v=20261209v 640w, images/shop/lil-larry-exorcist.webp?v=20261209v 1000w",
+                alt: "Lil Larry, Exorcist Edition: a calico cat in a black robe and purple stole, holding a crucifix and a Holy Bible, beside the Exorcist Edition box."
+              }
+            ]
+          },
+          {
+            label: "Christmas",
+            name: "Lil Larry, Christmas Edition",
+            price: 49.99,
+            summary: "Santa hat, red booties, and a firm policy of staying seated.",
+            description: [
+              "Lil Larry, Christmas Edition, has the Santa hat and the red booties and considers that the whole job. She will sit. The tree can wait.",
+              "Inside: Santa, Cozy, Sleepy, Tree, or a Rare that was not on the list."
+            ],
+            inBox: ["Santa Mode", "Cozy Mode", "Sleepy Mode", "Tree Mode", "Rare ?"],
+            images: [
+              {
+                src: "images/shop/lil-larry-christmas.webp?v=20261209v",
+                thumb: "images/shop/lil-larry-christmas-240.webp?v=20261209v",
+                srcset: "images/shop/lil-larry-christmas-640.webp?v=20261209v 640w, images/shop/lil-larry-christmas.webp?v=20261209v 1000w",
+                alt: "Lil Larry, Christmas Edition: a calico cat in a Santa hat and red booties, beside the Christmas Edition box."
+              }
+            ]
+          },
+          {
+            label: "Halloween",
+            name: "Lil Larry, Halloween Edition",
+            price: 49.99,
+            summary: "Witch hat, cape, and a pumpkin that answers to her.",
+            description: [
+              "Lil Larry, Halloween Edition, wears the witch hat and the cape as if October had asked her first. The pumpkin answers to her.",
+              "The box holds Witch, Pumpkin, Ghost, Devil, or a Rare that does not come when called."
+            ],
+            inBox: ["Witch Mode", "Pumpkin Mode", "Ghost Mode", "Devil Mode", "Rare ?"],
+            images: [
+              {
+                src: "images/shop/lil-larry-halloween.webp?v=20261209v",
+                thumb: "images/shop/lil-larry-halloween-240.webp?v=20261209v",
+                srcset: "images/shop/lil-larry-halloween-640.webp?v=20261209v 640w, images/shop/lil-larry-halloween.webp?v=20261209v 1000w",
+                alt: "Lil Larry, Halloween Edition: a calico cat in a witch hat and cape, beside the Halloween Edition box."
+              }
+            ]
+          },
+          {
+            label: "Wizard",
+            name: "Lil Larry, Wizard Edition",
+            price: 49.99,
+            summary: "Glasses, a scarf, a wand, and a nap already scheduled.",
+            description: [
+              "Lil Larry, Wizard Edition, has the glasses, the scarf and the wand. Quidditch is theoretical. The potion is unlabelled on purpose. Nap is the advanced class.",
+              "One per box: Wizard, Quidditch, Potions, Nap, or a Rare that has already turned in."
+            ],
+            inBox: ["Wizard Mode", "Quidditch Mode", "Potions Mode", "Nap Mode", "Rare ?"],
+            images: [
+              {
+                src: "images/shop/lil-larry-wizard.webp?v=20261209v",
+                thumb: "images/shop/lil-larry-wizard-240.webp?v=20261209v",
+                srcset: "images/shop/lil-larry-wizard-640.webp?v=20261209v 640w, images/shop/lil-larry-wizard.webp?v=20261209v 1000w",
+                alt: "Lil Larry, Wizard Edition: a calico cat in round glasses, a striped scarf and a robe, holding a wand, beside the Wizard Edition box."
+              }
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     slug: "bench-warrant-ipa",
