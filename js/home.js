@@ -8,7 +8,7 @@
 (function () {
   "use strict";
 
-  var ASSET_VERSION = "20261216i";
+  var ASSET_VERSION = "20261216j";
 
   function bust(url) {
     if (!url) return url;
@@ -36,6 +36,39 @@
     return (Math.round(value * 10) / 10).toFixed(1) + " / 10";
   }
 
+  /* Crops keyed by image path, so they stay put when a live tile changes
+     entries and come back. Unlisted pictures stay centered. `scale` is
+     only for a print that needs a zoom to clear its paper border. */
+  var TILE_FOCUS = {
+    "images/labels/light-moves.webp": { position: "center 32%" },
+    "images/covers/washington.webp": { position: "center 20%" },
+    "images/memories/moon-landing.webp": { position: "center", scale: 1.22 }
+  };
+
+  var FEATURED_MEMORY = "moon-landing.webp";
+
+  function imageKey(url) {
+    if (!url) return "";
+    return fromRoot(String(url)).split("?")[0].split("#")[0];
+  }
+
+  function cropFor(src, focus) {
+    if (typeof focus === "string" && focus) return { position: focus };
+    if (focus && typeof focus === "object") return focus;
+    return TILE_FOCUS[imageKey(src)] || { position: "center" };
+  }
+
+  function applyCrop(img, src, focus) {
+    var crop = cropFor(src, focus);
+    img.style.objectPosition = crop.position || "center";
+    if (crop.scale) {
+      img.style.transform = "scale(" + crop.scale + ")";
+      img.style.transformOrigin = "center center";
+    } else {
+      img.style.transform = "";
+    }
+  }
+
   function setTile(key, data) {
     var tile = document.querySelector('[data-live="' + key + '"]');
     if (!tile || !data) return;
@@ -45,6 +78,7 @@
       img.src = bust(data.img);
       img.alt = data.alt || "";
       img.hidden = false;
+      applyCrop(img, data.img, data.focus);
     }
     if (meta && data.meta) meta.textContent = data.meta;
   }
@@ -142,14 +176,20 @@
     };
   }
 
-  function latestMemory() {
+  function featuredMemory() {
     var list = Array.isArray(window.MEMORIES) ? window.MEMORIES : [];
     if (!list.length) return null;
-    var item = list[list.length - 1];
+    var item = null;
+    list.forEach(function (entry) {
+      if (!item && entry && entry.src === FEATURED_MEMORY) item = entry;
+    });
+    if (!item) item = list[0];
     var file = item.src || "";
     var img = file.indexOf("/") === -1 ? "images/memories/" + file : file.replace(/^\//, "");
+    var latest = list[list.length - 1];
+    var isLatest = latest && latest.src === item.src;
     return {
-      meta: "The latest print in the album.",
+      meta: isLatest ? "The latest print in the album." : "From the album.",
       img: img,
       alt: item.alt || "A print from the albums."
     };
@@ -173,6 +213,7 @@
         pic.height = 64;
         pic.decoding = "async";
         if (item.kind === "Drink") pic.className = "is-label";
+        pic.style.objectPosition = cropFor(item.img, item.focus).position || "center";
         frame.appendChild(pic);
         link.appendChild(frame);
       }
@@ -206,7 +247,7 @@
   var films = latestFilms(2);
   if (films[0]) setTile("film", films[0]);
 
-  var memory = latestMemory();
+  var memory = featuredMemory();
   if (memory) setTile("memory", memory);
 
   Promise.all([
