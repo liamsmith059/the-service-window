@@ -3204,23 +3204,27 @@ a.bento-card:hover .bento-type { transform: scale(1.03); }
   border-radius: 3px;
 }
 
-/* The Cellar Door: tall can cutouts. */
+/* The Cellar Door: tall can cutouts. The image stays inside its cell. */
 .book-card--pour {
-  grid-template-columns: 6.25rem minmax(0, 1fr);
+  grid-template-columns: minmax(0, 6.25rem) minmax(0, 1fr);
   gap: 1.25rem 1.45rem;
   align-items: start;
 }
 .book-cover--label,
 :root[data-theme="dark"] .book-cover--label {
-  width: 6.25rem;
+  width: 100%;
+  max-width: 6.25rem;
+  min-width: 0;
+  justify-self: start;
   background: transparent;
   box-shadow: none;
   border-radius: 0;
-  overflow: visible;
+  overflow: hidden;
   aspect-ratio: auto;
 }
 .book-cover--label img {
   width: 100%;
+  max-width: 100%;
   height: auto;
   object-fit: contain;
   display: block;
@@ -3442,11 +3446,18 @@ a.bento-card:hover .bento-type { transform: scale(1.03); }
 }
 
 @media (max-width: 680px) {
-  .book-card--pour {
-    grid-template-columns: 5.5rem minmax(0, 1fr);
-    gap: 0.95rem 1.05rem;
+  /* Stack the can above the copy. A side-by-side column was narrower than
+     the shared book-cover width, so the can painted over the title. */
+  .book-card.book-card--pour {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
   }
-  .book-cover--label { width: 5.5rem; }
+  .book-card.book-card--pour .book-cover.book-cover--label {
+    width: min(5.5rem, 34vw);
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+  }
 }
 
 .pour-summary {
