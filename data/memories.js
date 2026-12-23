@@ -34,6 +34,12 @@
  */
 window.MEMORIES = [
   {
+    src: "cottage-lawn.webp",
+    alt: "Wilhelm mowing a lawn in the woods, wearing a red tank top.",
+    width: 750,
+    height: 1334
+  },
+  {
     src: "barbershop.webp",
     alt: "A white-bordered print of Mr. Smithers in a barber's chair with a cigar, having his hair cut by a man in the likeness of Winston Churchill.",
     width: 1402,
