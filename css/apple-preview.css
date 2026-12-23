@@ -79,6 +79,18 @@
 .apple-a .apple-media { margin: 0 1.25rem 1.25rem; border-radius: 12px; background: #f5f5f7; }
 .apple-a .apple-tile--full .apple-media { min-height: 22rem; }
 .apple-a .site-footer { background: #f5f5f7; }
+:root[data-theme="dark"] .apple-a {
+  background: #111111;
+  color: #f5f5f5;
+}
+:root[data-theme="dark"] .apple-a .apple-tile { background: #1c1c1c; }
+:root[data-theme="dark"] .apple-a .apple-kicker { color: #c8c8c8; }
+:root[data-theme="dark"] .apple-a .apple-title,
+:root[data-theme="dark"] .apple-a .apple-line { color: #f5f5f5; }
+:root[data-theme="dark"] .apple-a .apple-media { background: #1a1816; }
+:root[data-theme="dark"] .apple-a .site-footer { background: #111111; }
+:root[data-theme="dark"] .apple-a .footer-link,
+:root[data-theme="dark"] .apple-a .footer-copy { color: #c8c8c8; }
 
 /* B: dark, full-bleed, type over the picture. */
 .apple-b {

@@ -23,19 +23,6 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <script>
     (function () {
-      var hash = location.hash || "";
-      if (!hash || hash === "#" || hash === "#content" || hash === "#hub") return;
-      var id = hash.replace(/^#/, "");
-      var biography = ["des-moines", "the-milton-years", "the-turn", "renown", "personal-life", "recovered-title"];
-      if (biography.indexOf(id) !== -1) {
-        location.replace("biography/" + hash);
-        return;
-      }
-      location.replace("menu/" + hash);
-    })();
-  </script>
-  <script>
-    (function () {
       try {
         var t = localStorage.getItem("sw-theme");
         if (t !== "light" && t !== "dark") {
@@ -48,9 +35,10 @@
     })();
   </script>
   <link rel="preload" as="image" href="images/wilhelm-hero-poster.webp" fetchpriority="high">
-  <link rel="stylesheet" href="css/styles.css?v=20261216k">
+  <link rel="stylesheet" href="css/styles.css?v=20261223b">
+  <link rel="stylesheet" href="css/apple-preview.css?v=20261223b">
 </head>
-<body class="has-hero">
+<body class="has-hero apple-preview apple-a">
   <a class="skip" href="#hub">Skip to the directory</a>
   <header class="site-header">
     <div class="wrap header-inner">
@@ -64,64 +52,22 @@
           </button>
           <nav class="explore-panel" id="explore-panel" aria-label="Explore" hidden>
             <ul class="explore-list">
+              <li><a class="explore-item" href="./" aria-current="page"><span class="mi-kicker">Home</span><span class="mi-label">Wilhelm Smithers</span></a></li>
+              <li><a class="explore-item" href="biography/"><span class="mi-label">Biography</span></a></li>
               <li>
-                <a class="explore-item" href="./" aria-current="page">
-                  <span class="mi-kicker">Home</span>
-                  <span class="mi-label">Wilhelm Smithers</span>
-                </a>
-              </li>
-              <li>
-                <a class="explore-item" href="biography/">
-                  <span class="mi-label">Biography</span>
-                </a>
-              </li>
-              <li>
-                <a class="explore-item" href="archives/">
-                  <span class="mi-label">The Archives</span>
-                </a>
+                <a class="explore-item" href="archives/"><span class="mi-label">The Archives</span></a>
                 <ul class="explore-sub">
-                  <li>
-                    <a class="explore-item" href="library/">
-                      <span class="mi-label">The Library</span>
-                    </a>
-                  </li>
-                  <li>
-                    <a class="explore-item" href="screening-room/">
-                      <span class="mi-label">The Screening Room</span>
-                    </a>
-                  </li>
-                  <li>
-                    <a class="explore-item" href="crate/">
-                      <span class="mi-label">The Crate</span>
-                    </a>
-                  </li>
-                  <li>
-                    <a class="explore-item" href="cellar-door/">
-                      <span class="mi-label">The Cellar Door</span>
-                    </a>
-                  </li>
-                  <li>
-                    <a class="explore-item" href="podcasts/">
-                      <span class="mi-label">Podcasts</span>
-                    </a>
-                  </li>
+                  <li><a class="explore-item" href="library/"><span class="mi-label">The Library</span></a></li>
+                  <li><a class="explore-item" href="screening-room/"><span class="mi-label">The Screening Room</span></a></li>
+                  <li><a class="explore-item" href="crate/"><span class="mi-label">The Crate</span></a></li>
+                  <li><a class="explore-item" href="cellar-door/"><span class="mi-label">The Cellar Door</span></a></li>
+                  <li><a class="explore-item" href="podcasts/"><span class="mi-label">Podcasts</span></a></li>
                 </ul>
               </li>
-              <li>
-                <a class="explore-item" href="pets/">
-                  <span class="mi-label">Pets</span>
-                </a>
-              </li>
-              <li>
-                <a class="explore-item" href="memories/">
-                  <span class="mi-label">Memories</span>
-                </a>
-              </li>
-              <li>
-                <a class="explore-item" href="https://liamsmith059.github.io/study-lab/" rel="noopener">
-                  <span class="mi-label">Study Lab <span class="ext" aria-hidden="true">↗</span></span>
-                </a>
-              </li>
+              <li><a class="explore-item" href="pets/"><span class="mi-label">Pets</span></a></li>
+              <li><a class="explore-item" href="memories/"><span class="mi-label">Memories</span></a></li>
+              <li><a class="explore-item" href="shop/"><span class="mi-label">Shop</span></a></li>
+              <li><a class="explore-item" href="https://liamsmith059.github.io/study-lab/" rel="noopener"><span class="mi-label">Study Lab <span class="ext" aria-hidden="true">↗</span></span></a></li>
             </ul>
           </nav>
         </div>
@@ -139,6 +85,7 @@
             </div>
           </div>
           <a href="pets/">Pets</a>
+          <a href="shop/">Shop</a>
         </nav>
       </div>
       <div class="header-actions">
@@ -157,9 +104,7 @@
               </g>
               <mask id="theme-moon-mask">
                 <rect width="24" height="24" fill="#fff"/>
-                <g class="theme-mask-cut">
-                  <circle cx="16.4" cy="7.4" r="5.15" fill="#000"/>
-                </g>
+                <g class="theme-mask-cut"><circle cx="16.4" cy="7.4" r="5.15" fill="#000"/></g>
               </mask>
               <circle class="theme-disc" cx="12" cy="12" r="5" fill="currentColor" mask="url(#theme-moon-mask)"/>
             </g>
@@ -170,69 +115,36 @@
   </header>
 
   <main id="content">
-    <article class="tribute">
-      <header class="tribute-hero home-hero">
-        <div class="hero-media">
-          <video
-            class="hero-video"
-            id="hero-video"
-            autoplay
-            muted
-            playsinline
-            preload="metadata"
-            poster="images/wilhelm-hero-poster.webp"
-            width="1280"
-            height="720"
-            aria-label="Animated oil portrait of Wilhelm Smithers seated in a leather wingback chair, picking up a glass of red wine, swirling and examining it in the light, smelling the aroma, taking a slow sip, and setting it down before returning his hand to his chin."
-          >
-            <source src="images/wilhelm-hero-mobile.mp4" type="video/mp4" media="(max-width: 860px)">
-            <source src="images/wilhelm-hero.mp4" type="video/mp4">
-            <source src="images/wilhelm-hero.webm" type="video/webm">
-            <img
-              class="hero-img"
-              src="images/wilhelm-hero-poster.webp"
-              width="1280"
-              height="720"
-              decoding="async"
-              fetchpriority="high"
-              alt="Oil portrait of Wilhelm Smithers seated in a tufted leather armchair inside a dimly lit study, wearing a brown tweed jacket, cream shirt, and burgundy striped tie, resting his chin on his hand beside a crimson velvet drape, a brass globe, and antique mahogany bookshelves."
-            >
-          </video>
-          <img
-            class="hero-img hero-still"
-            src="images/wilhelm-hero-poster.webp"
-            width="1280"
-            height="720"
-            decoding="async"
-            fetchpriority="high"
-            alt="Oil portrait of Wilhelm Smithers seated in a tufted leather armchair inside a dimly lit study, wearing a brown tweed jacket, cream shirt, and burgundy striped tie, resting his chin on his hand beside a crimson velvet drape, a brass globe, and antique mahogany bookshelves."
-          >
-        </div>
-        <div class="hero-scrim" aria-hidden="true"></div>
-        <div class="hero-overlay">
-          <div class="wrap hero-inner">
-            <div class="tribute-identity">
-              <h1 class="tribute-name">Wilhelm Smithers</h1>
-              <p class="tribute-est">Est. 1999</p>
-            </div>
-            <a class="hero-scroll" href="#hub" aria-label="Scroll to the directory">
-              <svg class="hero-scroll-chevron" viewBox="0 0 18 10" width="18" height="10" aria-hidden="true" focusable="false">
-                <path d="M1.5 1.75 9 8.25l7.5-6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </a>
+    <header class="tribute-hero home-hero">
+      <div class="hero-media">
+        <video class="hero-video" id="hero-video" autoplay muted playsinline preload="metadata" poster="images/wilhelm-hero-poster.webp" width="1280" height="720" aria-label="Animated oil portrait of Wilhelm Smithers seated in a leather wingback chair, picking up a glass of red wine, swirling and examining it in the light, smelling the aroma, taking a slow sip, and setting it down before returning his hand to his chin.">
+          <source src="images/wilhelm-hero-mobile.mp4" type="video/mp4" media="(max-width: 860px)">
+          <source src="images/wilhelm-hero.mp4" type="video/mp4">
+          <source src="images/wilhelm-hero.webm" type="video/webm">
+          <img class="hero-img" src="images/wilhelm-hero-poster.webp" width="1280" height="720" decoding="async" fetchpriority="high" alt="Oil portrait of Wilhelm Smithers seated in a tufted leather armchair inside a dimly lit study, wearing a brown tweed jacket, cream shirt, and burgundy striped tie, resting his chin on his hand beside a crimson velvet drape, a brass globe, and antique mahogany bookshelves.">
+        </video>
+        <img class="hero-img hero-still" src="images/wilhelm-hero-poster.webp" width="1280" height="720" decoding="async" fetchpriority="high" alt="Oil portrait of Wilhelm Smithers seated in a tufted leather armchair inside a dimly lit study, wearing a brown tweed jacket, cream shirt, and burgundy striped tie, resting his chin on his hand beside a crimson velvet drape, a brass globe, and antique mahogany bookshelves.">
+      </div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero-overlay">
+        <div class="wrap hero-inner">
+          <div class="tribute-identity">
+            <h1 class="tribute-name">Wilhelm Smithers</h1>
+            <p class="tribute-est">Est. 1999</p>
           </div>
+          <a class="hero-scroll" href="#hub" aria-label="Scroll to the directory">
+            <svg class="hero-scroll-chevron" viewBox="0 0 18 10" width="18" height="10" aria-hidden="true" focusable="false">
+              <path d="M1.5 1.75 9 8.25l7.5-6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
         </div>
-        <button
-          type="button"
-          class="hero-replay"
-          id="hero-replay"
-          aria-label="Replay the portrait animation"
-        >
-          <svg class="hero-replay-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
-            <path d="M9.15 6.55a.85.85 0 0 1 1.31-.71l7.4 4.85a.85.85 0 0 1 0 1.42l-7.4 4.85a.85.85 0 0 1-1.31-.71V6.55Z" fill="currentColor"/>
-          </svg>
-          <span class="hero-replay-label">Replay</span>
-        </button>
+      </div>
+      <button type="button" class="hero-replay" id="hero-replay" aria-label="Replay the portrait animation">
+        <svg class="hero-replay-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+          <path d="M9.15 6.55a.85.85 0 0 1 1.31-.71l7.4 4.85a.85.85 0 0 1 0 1.42l-7.4 4.85a.85.85 0 0 1-1.31-.71V6.55Z" fill="currentColor"/>
+        </svg>
+        <span class="hero-replay-label">Replay</span>
+      </button>
           <script>
             (function () {
               var video = document.getElementById("hero-video");
@@ -476,116 +388,98 @@
               }
             })();
           </script>
-      </header>
+    </header>
 
-      <section class="hub" id="hub" aria-labelledby="hub-title">
-        <header class="hub-head">
-          <div>
-            <p class="hub-kicker">The directory</p>
-            <h2 class="hub-title" id="hub-title">Around the house</h2>
-          </div>
-          <p class="hub-lede">Start with the life, or go straight to the cellar, the archives, the stairs, or the albums.</p>
-        </header>
+    <section class="apple-grid" id="hub" aria-label="Around the house">
+      <a class="apple-tile" href="biography/">
+        <span class="apple-copy">
+          <span class="apple-kicker">The biography</span>
+          <span class="apple-title">The Life of Wilhelm Smithers</span>
+          <span class="apple-line">Five chapters, from Des Moines to Milton.</span>
+        </span>
+        <span class="apple-media"><img src="images/hub/biography.webp?v=20261223b" alt="Oil painting of a young Wilhelm Smithers in a high chair, inspecting a glass of red wine." width="1152" height="648" decoding="async"></span>
+      </a>
+      <a class="apple-tile" href="archives/">
+        <span class="apple-copy">
+          <span class="apple-kicker">The collection</span>
+          <span class="apple-title">The Archives</span>
+          <span class="apple-line">Books, pictures, talk, and the records.</span>
+        </span>
+        <span class="apple-media"><img src="images/hub/archives.webp?v=20261223b" alt="Hands holding an old handwritten letter at a desk." width="720" height="450" decoding="async"></span>
+      </a>
 
-        <div class="home-tiles">
-          <a class="home-tile" href="biography/">
-            <span class="home-tile-media">
-              <img src="images/hub/biography.webp?v=20261216k" alt="Oil painting of a young Wilhelm Smithers in a high chair, inspecting a glass of red wine while his parents look on from the kitchen doorway." width="1152" height="648" decoding="async">
-            </span>
-            <span class="home-tile-body">
-              <span class="home-tile-kicker">The biography</span>
-              <span class="home-tile-title">The Life of Wilhelm Smithers</span>
-              <span class="home-tile-meta">Five chapters, from an earnest high chair in Des Moines to the cellars of Milton.</span>
-            </span>
-          </a>
+      <a class="apple-tile apple-tile--full" href="screening-room/">
+        <span class="apple-copy">
+          <span class="apple-kicker">The Screening Room</span>
+          <span class="apple-title">The Screening Room</span>
+          <span class="apple-line" data-live="film">The latest film.</span>
+        </span>
+        <span class="apple-media"><img src="images/hub/screening-room-hero.webp?v=20261223b" srcset="images/hub/screening-room-hero-1280.webp?v=20261223b 1280w, images/hub/screening-room-hero.webp?v=20261223b 2400w" sizes="(max-width: 734px) 100vw, 1440px" alt="A densely arranged collection of horror masks, figures, and memorabilia." width="2400" height="1350" decoding="async"></span>
+      </a>
 
-          <a class="home-tile" href="library/" data-live="book">
-            <span class="home-tile-media">
-              <img data-live-img alt="" hidden width="480" height="720" decoding="async">
-            </span>
-            <span class="home-tile-body">
-              <span class="home-tile-kicker">The Library</span>
-              <span class="home-tile-title">The Library</span>
-              <span class="home-tile-meta" data-live-meta>The book currently open.</span>
-            </span>
-          </a>
+      <a class="apple-tile" href="library/">
+        <span class="apple-copy">
+          <span class="apple-kicker">The Library</span>
+          <span class="apple-title">The Library</span>
+          <span class="apple-line" data-live="book">The book currently open.</span>
+        </span>
+        <span class="apple-media"><img src="images/hub/library-hero.webp?v=20261223b" srcset="images/hub/library-hero-1280.webp?v=20261223b 1280w, images/hub/library-hero.webp?v=20261223b 2400w" sizes="(max-width: 734px) 100vw, 50vw" alt="A grand library hall with painted ceiling arches above tiers of dark wooden bookcases." width="2400" height="1350" decoding="async"></span>
+      </a>
+      <a class="apple-tile" href="cellar-door/">
+        <span class="apple-copy">
+          <span class="apple-kicker">The Cellar Door</span>
+          <span class="apple-title">The Cellar Door</span>
+          <span class="apple-line" data-live="drink">The latest pour.</span>
+        </span>
+        <span class="apple-media"><img src="images/hub/cellar-door-hero.webp?v=20261223b" srcset="images/hub/cellar-door-hero-1280.webp?v=20261223b 1280w, images/hub/cellar-door-hero.webp?v=20261223b 2400w" sizes="(max-width: 734px) 100vw, 50vw" alt="A wine cellar seen through glass doors, with barrels under a table and a backlit onyx wall." width="2400" height="1350" decoding="async"></span>
+      </a>
 
-          <a class="home-tile" href="screening-room/" data-live="film">
-            <span class="home-tile-media">
-              <img data-live-img alt="" hidden width="480" height="720" decoding="async">
-            </span>
-            <span class="home-tile-body">
-              <span class="home-tile-kicker">The Screening Room</span>
-              <span class="home-tile-title">The Screening Room</span>
-              <span class="home-tile-meta" data-live-meta>The latest film.</span>
-            </span>
-          </a>
+      <a class="apple-tile apple-tile--full" href="memories/">
+        <span class="apple-copy">
+          <span class="apple-kicker">The albums</span>
+          <span class="apple-title">Memories</span>
+          <span class="apple-line" data-live="memory">From the album.</span>
+        </span>
+        <span class="apple-media"><img src="images/hub/memories-hero.webp?v=20261223b" srcset="images/hub/memories-hero-1280.webp?v=20261223b 1280w, images/hub/memories-hero.webp?v=20261223b 2400w" sizes="(max-width: 734px) 100vw, 1440px" alt="Scattered vintage photographic prints with white borders, lying on a table." width="2400" height="1350" decoding="async"></span>
+      </a>
 
-          <a class="home-tile" href="cellar-door/" data-live="drink">
-            <span class="home-tile-media">
-              <img data-live-img alt="" hidden width="400" height="920" decoding="async">
-            </span>
-            <span class="home-tile-body">
-              <span class="home-tile-kicker">The Cellar Door</span>
-              <span class="home-tile-title">The Cellar Door</span>
-              <span class="home-tile-meta" data-live-meta>The latest pour.</span>
-            </span>
-          </a>
+      <a class="apple-tile" href="crate/">
+        <span class="apple-copy">
+          <span class="apple-kicker">The sleeves</span>
+          <span class="apple-title">The Crate</span>
+          <span class="apple-line">Records, kept in their sleeves.</span>
+        </span>
+        <span class="apple-media"><img src="images/hub/crate.webp?v=20261223b" alt="Vinyl records standing in a crate." width="1200" height="800" decoding="async"></span>
+      </a>
+      <a class="apple-tile" href="podcasts/">
+        <span class="apple-copy">
+          <span class="apple-kicker">A listening list</span>
+          <span class="apple-title">Podcasts</span>
+          <span class="apple-line">Conversations worth the evening.</span>
+        </span>
+        <span class="apple-media"><img src="images/hub/podcasts.webp?v=20261223b" alt="A podcast studio with two chairs, microphones, and cameras." width="1200" height="800" decoding="async"></span>
+      </a>
 
-          <a class="home-tile" href="archives/">
-            <span class="home-tile-media">
-              <img src="images/hub/archives.webp?v=20261216k" alt="Hands holding an old handwritten letter at a desk scattered with vintage photographs, white gloves, and a laptop." width="720" height="450" decoding="async">
-            </span>
-            <span class="home-tile-body">
-              <span class="home-tile-kicker">The collection</span>
-              <span class="home-tile-title">The Archives</span>
-              <span class="home-tile-meta">Books, pictures, talk, and the records, kept in one wing.</span>
-            </span>
-          </a>
-
-          <a class="home-tile" href="pets/#larry" data-live="pet">
-            <span class="home-tile-media">
-              <img data-live-img src="images/pets/larry.webp?v=20261216g" alt="Larry, a calico cat." width="960" height="720" decoding="sync" fetchpriority="low">
-            </span>
-            <span class="home-tile-body">
-              <span class="home-tile-kicker">Household</span>
-              <span class="home-tile-title">Pets</span>
-              <span class="home-tile-meta" data-live-meta>The one still running the place.</span>
-            </span>
-          </a>
-
-          <a class="home-tile" href="memories/" data-live="memory">
-            <span class="home-tile-media">
-              <img data-live-img src="images/memories/moon-landing.webp?v=20261216i" alt="A print of Wilhelm in a NASA spacesuit, kneeling on the lunar surface with an American flag and the Earth behind him." width="1243" height="1265" decoding="sync" fetchpriority="low" style="object-position:center;transform:scale(1.22);transform-origin:center center">
-            </span>
-            <span class="home-tile-body">
-              <span class="home-tile-kicker">The albums</span>
-              <span class="home-tile-title">Memories</span>
-              <span class="home-tile-meta" data-live-meta>From the album.</span>
-            </span>
-          </a>
-        </div>
-
-        <aside class="shop-teaser">
-          <a class="shop-teaser-card" href="shop/">
-            <img src="images/shop/freedom-buckle.webp?v=20261216g" alt="A large gold belt buckle of a bald eagle in aviators, wings spread, wearing a flag and a gold cross." width="74" height="80" decoding="sync">
-            <span class="shop-teaser-copy">
-              <span class="home-tile-kicker">The shop</span>
-              <span class="shop-teaser-title">The Freedom Buckle</span>
-              <span class="shop-teaser-link">Visit the shop</span>
-            </span>
-          </a>
-        </aside>
-
-        <section class="recently" aria-labelledby="recently-title">
-          <h2 class="recently-title" id="recently-title">Recently</h2>
-          <div class="recently-row" id="recently-row" tabindex="0"></div>
-        </section>
-      </section>
-    </article>
+      <a class="apple-tile" href="pets/" data-live-href="pet">
+        <span class="apple-copy">
+          <span class="apple-kicker">Household</span>
+          <span class="apple-title">Pets</span>
+          <span class="apple-line" data-live="pet">Larry</span>
+        </span>
+        <span class="apple-media"><img data-live-img="pet" src="images/pets/larry.webp" alt="Larry, a calico cat." width="960" height="720" decoding="async"></span>
+      </a>
+      <a class="apple-tile" href="shop/">
+        <span class="apple-copy">
+          <span class="apple-kicker">The shop</span>
+          <span class="apple-title">The Freedom Buckle</span>
+          <span class="apple-line">Visit the shop.</span>
+        </span>
+        <span class="apple-media"><img src="images/shop/freedom-buckle.webp" alt="A gold belt buckle of a bald eagle in aviators, wings spread, wearing a flag and a gold cross." width="1000" height="1091" decoding="async"></span>
+      </a>
+    </section>
   </main>
 
-  <footer class="site-footer home-footer">
+  <footer class="site-footer">
     <div class="wrap">
       <nav class="footer-links" aria-label="Sections">
         <a class="footer-link" href="biography/">Biography</a>
@@ -597,16 +491,16 @@
         <a class="footer-link" href="podcasts/">Podcasts</a>
         <a class="footer-link" href="pets/">Pets</a>
         <a class="footer-link" href="memories/">Memories</a>
+        <a class="footer-link" href="shop/">Shop</a>
         <a class="footer-link" href="menu/">The menu</a>
       </nav>
       <p class="footer-copy">© 2026 Wilhelm Smithers</p>
     </div>
   </footer>
 
-  <script src="data/screenings.js?v=20261216k"></script>
-  <script src="data/library-overrides.js?v=20261216k"></script>
-  <script src="data/memories.js?v=20261216k"></script>
-  <script src="js/home.js?v=20261216k"></script>
-  <script src="js/nav.js?v=20261216k"></script>
+  <script src="data/screenings.js?v=20261223b"></script>
+  <script src="data/library-overrides.js?v=20261223b"></script>
+  <script src="js/home-apple.js?v=20261223b"></script>
+  <script src="js/nav.js?v=20261223b"></script>
 </body>
 </html>
