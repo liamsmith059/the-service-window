@@ -1,5 +1,5 @@
 (function () {
-  var ASSET_VERSION = "20261223k";
+  var ASSET_VERSION = "20261223l";
   var TITLES = {
     "barbershop.webp": "A Summit",
     "spacex-welding.webp": "The Seam",
@@ -9,6 +9,7 @@
     "balls-of-fury.webp": "The Night"
   };
   var CROP = {
+    "cottage-lawn.webp": { l: 0, t: 0, r: 0, b: 0 },
     "barbershop.webp": { l: 0.054, t: 0.068, r: 0.052, b: 0.142 },
     "spacex-welding.webp": { l: 0.056, t: 0.056, r: 0.056, b: 0.07 },
     "moon-landing.webp": { l: 0.056, t: 0.054, r: 0.055, b: 0.032 },
@@ -40,7 +41,7 @@
     var full = entry.width && entry.height ? entry.width / entry.height : 1;
     var ar = full * (1 - crop.l - crop.r) / (1 - crop.t - crop.b);
     var src = "../images/memories/" + entry.src + "?v=" + ASSET_VERSION;
-    var title = TITLES[entry.src] || "Memory";
+    var title = TITLES[entry.src] || "";
     var caption = (window.MEMORY_CAPTIONS && window.MEMORY_CAPTIONS[entry.src]) || "";
     var beat = document.createElement("article");
     beat.className = "beat";
@@ -61,7 +62,7 @@
         '<div class="copy">' +
           '<div class="copy-inner">' +
             '<p class="kicker">Memory ' + n + " / " + of + "</p>" +
-            "<h2>" + esc(title) + "</h2>" +
+            (title ? "<h2>" + esc(title) + "</h2>" : "") +
             '<p class="caption">' + esc(caption) + "</p>" +
           "</div>" +
         "</div>" +

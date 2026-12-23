@@ -3,6 +3,8 @@
  * Edit the words here. Set a caption to "" to leave that print without one.
  */
 window.MEMORY_CAPTIONS = {
+  "cottage-lawn.webp": "At a cottage somewhere keeping the lawn pristine during a thunderstorm. When duty calls, I answer",
+
   "barbershop.webp": "Winston Churchill insisted on cutting my hair himself, which I allowed, because a man in my position does not argue with a legend who has brought his own scissors. The Union Jack supervised from the wall. A glass of whiskey had already taken my side. I kept the cigar, the cape, and the smile, and I let him keep the trimmings. He called it a trim. I called it a summit, and I was the one sitting down.",
 
   "spacex-welding.webp": "They asked me to weld the ship, so I flipped the visor up. A closed visor is for people who do not need to be recognized at sunset. SpaceX is on the sleeve, the booster is waiting on the pad, and the spark is doing exactly what I told it to do. I smiled for the photograph because the metal was already listening. If it flies, that seam is mine. If it does not, the sunset was still excellent.",
