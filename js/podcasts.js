@@ -1,6 +1,6 @@
 (function () {
   var shows = Array.isArray(window.PODCASTS) ? window.PODCASTS : [];
-  var ASSET_VERSION = "20261223h";
+  var ASSET_VERSION = "20261223i";
 
   function cacheBust(url) {
     if (!url) return url;
@@ -145,6 +145,67 @@
     }
   }
 
+  function renderRecent() {
+    var panel = document.getElementById("podcast-recent");
+    var list = document.getElementById("podcast-recent-list");
+    var empty = document.getElementById("podcast-recent-empty");
+    if (!panel || !list) return;
+    var items = Array.isArray(window.PODCASTS_RECENT) ? window.PODCASTS_RECENT : [];
+    list.innerHTML = items.map(function (item) {
+      var date = item && item.date
+        ? '<p class="podcast-recent-date">' + esc(item.date) + "</p>"
+        : "";
+      return (
+        "<li class=\"podcast-recent-item\">" +
+        '<p class="podcast-recent-show">' + esc(item && item.show) + "</p>" +
+        '<h2 class="podcast-recent-title">' + esc(item && item.title) + "</h2>" +
+        date +
+        "</li>"
+      );
+    }).join("");
+    if (empty) {
+      if (items.length) empty.setAttribute("hidden", "");
+      else empty.removeAttribute("hidden");
+    }
+  }
+
+  function setPodcastTab(name) {
+    var showsTab = document.getElementById("podcast-tab-shows");
+    var recentTab = document.getElementById("podcast-tab-recent");
+    var showsPanel = document.getElementById("podcast-shows");
+    var recentPanel = document.getElementById("podcast-recent");
+    if (!showsTab || !recentTab || !showsPanel || !recentPanel) return;
+    var recent = name === "recent";
+    showsTab.setAttribute("aria-selected", recent ? "false" : "true");
+    recentTab.setAttribute("aria-selected", recent ? "true" : "false");
+    showsTab.classList.toggle("is-active", !recent);
+    recentTab.classList.toggle("is-active", recent);
+    if (recent) {
+      showsPanel.setAttribute("hidden", "");
+      recentPanel.removeAttribute("hidden");
+    } else {
+      recentPanel.setAttribute("hidden", "");
+      showsPanel.removeAttribute("hidden");
+    }
+  }
+
+  function initPodcastTabs() {
+    var tabs = document.querySelector(".podcast-tabs");
+    if (!tabs) return;
+    tabs.addEventListener("click", function (event) {
+      var button = event.target.closest("[data-podcast-tab]");
+      if (!button) return;
+      var name = button.getAttribute("data-podcast-tab");
+      setPodcastTab(name);
+      var hash = name === "recent" ? "#recent" : "#podcasts";
+      if (history.replaceState) history.replaceState(null, "", hash);
+      else location.hash = hash;
+    });
+    setPodcastTab(location.hash === "#recent" ? "recent" : "shows");
+  }
+
   renderHub();
   renderShow();
+  renderRecent();
+  initPodcastTabs();
 })();

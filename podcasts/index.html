@@ -34,8 +34,8 @@
       }
     })();
   </script>
-  <link rel="preload" as="image" href="../images/hub/podcasts-hero.webp?v=20261223h" imagesrcset="../images/hub/podcasts-hero-1280.webp?v=20261223h 1280w, ../images/hub/podcasts-hero.webp?v=20261223h 2400w" imagesizes="100vw" fetchpriority="high">
-  <link rel="stylesheet" href="../css/styles.css?v=20261223h">
+  <link rel="preload" as="image" href="../images/hub/podcasts-hero.webp?v=20261223i" imagesrcset="../images/hub/podcasts-hero-1280.webp?v=20261223i 1280w, ../images/hub/podcasts-hero.webp?v=20261223i 2400w" imagesizes="100vw" fetchpriority="high">
+  <link rel="stylesheet" href="../css/styles.css?v=20261223i">
 </head>
 <body class="has-hero">
   <a class="skip" href="#podcasts">Skip to the podcasts</a>
@@ -172,8 +172,8 @@
       <div class="hero-media">
         <img
           class="hero-img"
-          src="../images/hub/podcasts-hero.webp?v=20261223h"
-          srcset="../images/hub/podcasts-hero-1280.webp?v=20261223h 1280w, ../images/hub/podcasts-hero.webp?v=20261223h 2400w"
+          src="../images/hub/podcasts-hero.webp?v=20261223i"
+          srcset="../images/hub/podcasts-hero-1280.webp?v=20261223i 1280w, ../images/hub/podcasts-hero.webp?v=20261223i 2400w"
           sizes="100vw"
           width="2400"
           height="1350"
@@ -209,7 +209,16 @@
         <p class="library-note">This catalogue is arranged by script. Please enable JavaScript, or write to the estate.</p>
       </noscript>
 
-      <ul class="podcast-shows" id="podcast-shows"></ul>
+      <div class="podcast-tabs" role="tablist" aria-label="Podcast views">
+        <button type="button" class="chip" id="podcast-tab-shows" role="tab" aria-selected="true" aria-controls="podcast-shows" data-podcast-tab="shows">Shows</button>
+        <button type="button" class="chip" id="podcast-tab-recent" role="tab" aria-selected="false" aria-controls="podcast-recent" data-podcast-tab="recent">Recently played</button>
+      </div>
+
+      <ul class="podcast-shows" id="podcast-shows" role="tabpanel" aria-labelledby="podcast-tab-shows"></ul>
+      <div class="podcast-recent" id="podcast-recent" role="tabpanel" aria-labelledby="podcast-tab-recent" hidden>
+        <ol class="podcast-recent-list" id="podcast-recent-list"></ol>
+        <p class="podcast-empty" id="podcast-recent-empty" hidden>Nothing shelved here yet.</p>
+      </div>
     </article>
   </main>
 
@@ -225,8 +234,9 @@
       </div>
     </div>
   </footer>
-  <script src="../js/nav.js?v=20261223h"></script>
-  <script src="../data/podcasts.js?v=20261223h"></script>
-  <script src="../js/podcasts.js?v=20261223h"></script>
+  <script src="../js/nav.js?v=20261223i"></script>
+  <script src="../data/podcasts.js?v=20261223i"></script>
+  <script src="../data/podcasts-recent.js?v=20261223i"></script>
+  <script src="../js/podcasts.js?v=20261223i"></script>
 </body>
 </html>
