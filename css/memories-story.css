@@ -147,19 +147,8 @@ body.memories-page {
   margin: 0 auto;
 }
 
-.kicker {
-  margin: 0;
-  font-family: var(--sans);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: rgba(247, 243, 236, 0.72);
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
-}
-
 .copy h2 {
-  margin: 0.35rem 0 0;
+  margin: 0;
   font-family: var(--serif);
   font-weight: 400;
   font-size: clamp(1.7rem, 6vw, 2.15rem);

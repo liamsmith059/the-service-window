@@ -1,5 +1,5 @@
 (function () {
-  var ASSET_VERSION = "20261223m";
+  var ASSET_VERSION = "20261223n";
   var TITLES = {
     "cottage-lawn.webp": "Duty Calls",
     "barbershop.webp": "A Summit",
@@ -46,10 +46,8 @@
     return month + " " + Number(match[3]) + ", " + match[1];
   }
 
-  var total = window.MEMORIES.length;
   window.MEMORIES.forEach(function (entry, i) {
     var n = String(i + 1).padStart(2, "0");
-    var of = String(total).padStart(2, "0");
     var crop = CROP[entry.src] || { l: 0.05, t: 0.05, r: 0.05, b: 0.05 };
     var full = entry.width && entry.height ? entry.width / entry.height : 1;
     var ar = full * (1 - crop.l - crop.r) / (1 - crop.t - crop.b);
@@ -75,7 +73,6 @@
         "</div>" +
         '<div class="copy">' +
           '<div class="copy-inner">' +
-            '<p class="kicker">Memory ' + n + " / " + of + "</p>" +
             (title ? "<h2>" + esc(title) + "</h2>" : "") +
             (dateLabel ? '<p class="date">' + esc(dateLabel) + "</p>" : "") +
             '<p class="caption">' + esc(caption) + "</p>" +
