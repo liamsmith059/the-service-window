@@ -30,6 +30,13 @@
     setLine("book", reading.author ? reading.title + " · " + reading.author : reading.title);
   }
 
+  var memories = Array.isArray(window.MEMORIES) ? window.MEMORIES : [];
+  var memory = memories[memories.length - 1];
+  if (memory && memory.src) {
+    var name = memory.src.replace(/\.webp$/i, "").replace(/-/g, " ");
+    setLine("memory", name.replace(/\b\w/g, function (ch) { return ch.toUpperCase(); }).replace(/\bOf\b/g, "of"));
+  }
+
   function parseDoc(html) {
     return new DOMParser().parseFromString(html, "text/html");
   }
