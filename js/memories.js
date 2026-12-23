@@ -1,6 +1,7 @@
 (function () {
-  var ASSET_VERSION = "20261223l";
+  var ASSET_VERSION = "20261223m";
   var TITLES = {
+    "cottage-lawn.webp": "Duty Calls",
     "barbershop.webp": "A Summit",
     "spacex-welding.webp": "The Seam",
     "moon-landing.webp": "The Property",
@@ -33,6 +34,18 @@
       .replace(/"/g, "&quot;");
   }
 
+  function formatDate(value) {
+    var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
+    if (!match) return "";
+    var months = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+    var month = months[Number(match[2]) - 1];
+    if (!month) return "";
+    return month + " " + Number(match[3]) + ", " + match[1];
+  }
+
   var total = window.MEMORIES.length;
   window.MEMORIES.forEach(function (entry, i) {
     var n = String(i + 1).padStart(2, "0");
@@ -42,6 +55,7 @@
     var ar = full * (1 - crop.l - crop.r) / (1 - crop.t - crop.b);
     var src = "../images/memories/" + entry.src + "?v=" + ASSET_VERSION;
     var title = TITLES[entry.src] || "";
+    var dateLabel = formatDate(entry.date);
     var caption = (window.MEMORY_CAPTIONS && window.MEMORY_CAPTIONS[entry.src]) || "";
     var beat = document.createElement("article");
     beat.className = "beat";
@@ -63,6 +77,7 @@
           '<div class="copy-inner">' +
             '<p class="kicker">Memory ' + n + " / " + of + "</p>" +
             (title ? "<h2>" + esc(title) + "</h2>" : "") +
+            (dateLabel ? '<p class="date">' + esc(dateLabel) + "</p>" : "") +
             '<p class="caption">' + esc(caption) + "</p>" +
           "</div>" +
         "</div>" +

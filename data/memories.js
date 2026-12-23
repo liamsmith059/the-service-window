@@ -34,6 +34,7 @@
  */
 window.MEMORIES = [
   {
+    date: "2016-03-11",
     src: "cottage-lawn.webp",
     alt: "Wilhelm mowing a lawn in the woods, wearing a red tank top.",
     width: 750,
