@@ -169,6 +169,16 @@ body.memories-page {
   text-shadow: 0 1px 14px rgba(0, 0, 0, 0.4);
 }
 
+.story .date {
+  margin: 0.4rem 0 0;
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: rgba(247, 243, 236, 0.78);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+}
+
 .story .caption {
   margin: 0.55rem 0 0;
   font-family: var(--serif);
