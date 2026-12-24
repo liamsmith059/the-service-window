@@ -70,8 +70,6 @@
       if (!current) current = pets[0];
       if (current) {
         setLine("pet", text(current, ".pet-name"));
-        var tile = document.querySelector('[data-live-href="pet"]');
-        if (tile && current.id) tile.setAttribute("href", "pets/#" + current.id);
       }
     }
   });
