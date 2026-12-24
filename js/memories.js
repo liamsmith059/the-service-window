@@ -1,5 +1,5 @@
 (function () {
-  var ASSET_VERSION = "20261224b";
+  var ASSET_VERSION = "20261224c";
   var TITLES = {
     "cottage-lawn.webp": "Duty Calls",
     "arbor-ppe.webp": "Full Kit",
