@@ -8,24 +8,62 @@ body.memories-redesign {
   height: auto;
   overflow-x: hidden;
   overflow-y: auto;
+}
+
+body.memories-redesign[data-portrait="b"],
+body.memories-redesign[data-portrait="c"],
+:root[data-theme="dark"] body.memories-redesign[data-portrait="a"] {
   background: #0c090a;
   color: #f7f3ec;
 }
 
-body.memories-redesign .site-header,
-body.memories-redesign .site-header.is-scrolled {
+body.memories-redesign[data-portrait="b"] .site-header,
+body.memories-redesign[data-portrait="b"] .site-header.is-scrolled,
+body.memories-redesign[data-portrait="c"] .site-header,
+body.memories-redesign[data-portrait="c"] .site-header.is-scrolled,
+:root[data-theme="dark"] body.memories-redesign[data-portrait="a"] .site-header,
+:root[data-theme="dark"] body.memories-redesign[data-portrait="a"] .site-header.is-scrolled {
   background: rgba(12, 9, 10, 0.78);
   border-bottom-color: transparent;
   color: #f7f3ec;
   box-shadow: none;
 }
 
-body.memories-redesign .site-header .mark-name,
-body.memories-redesign .site-header .desk-nav > a,
-body.memories-redesign .site-header .desk-nav-group > a,
-body.memories-redesign .site-header .theme-lamp,
-body.memories-redesign .site-header .mark-caret {
+body.memories-redesign[data-portrait="b"] .site-header .mark-name,
+body.memories-redesign[data-portrait="b"] .site-header .desk-nav > a,
+body.memories-redesign[data-portrait="b"] .site-header .desk-nav-group > a,
+body.memories-redesign[data-portrait="b"] .site-header .theme-lamp,
+body.memories-redesign[data-portrait="b"] .site-header .mark-caret,
+body.memories-redesign[data-portrait="c"] .site-header .mark-name,
+body.memories-redesign[data-portrait="c"] .site-header .desk-nav > a,
+body.memories-redesign[data-portrait="c"] .site-header .desk-nav-group > a,
+body.memories-redesign[data-portrait="c"] .site-header .theme-lamp,
+body.memories-redesign[data-portrait="c"] .site-header .mark-caret,
+:root[data-theme="dark"] body.memories-redesign[data-portrait="a"] .site-header .mark-name,
+:root[data-theme="dark"] body.memories-redesign[data-portrait="a"] .site-header .desk-nav > a,
+:root[data-theme="dark"] body.memories-redesign[data-portrait="a"] .site-header .desk-nav-group > a,
+:root[data-theme="dark"] body.memories-redesign[data-portrait="a"] .site-header .theme-lamp,
+:root[data-theme="dark"] body.memories-redesign[data-portrait="a"] .site-header .mark-caret {
   color: #f7f3ec;
+}
+
+:root:not([data-theme="dark"]) body.memories-redesign[data-portrait="a"] {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+:root:not([data-theme="dark"]) body.memories-redesign[data-portrait="a"] .site-header.is-scrolled {
+  background: color-mix(in srgb, var(--bg) 95%, transparent);
+  color: var(--ink);
+  border-bottom-color: var(--line);
+}
+
+:root:not([data-theme="dark"]) body.memories-redesign[data-portrait="a"] .site-header.is-scrolled .mark-name,
+:root:not([data-theme="dark"]) body.memories-redesign[data-portrait="a"] .site-header.is-scrolled .desk-nav > a,
+:root:not([data-theme="dark"]) body.memories-redesign[data-portrait="a"] .site-header.is-scrolled .desk-nav-group > a,
+:root:not([data-theme="dark"]) body.memories-redesign[data-portrait="a"] .site-header.is-scrolled .theme-lamp,
+:root:not([data-theme="dark"]) body.memories-redesign[data-portrait="a"] .site-header.is-scrolled .mark-caret {
+  color: var(--ink);
 }
 
 body.memories-redesign .progress {
@@ -53,6 +91,10 @@ body.memories-redesign .story {
   overflow: visible;
   scroll-snap-type: none;
   background: #0c090a;
+}
+
+:root:not([data-theme="dark"]) body.memories-redesign[data-portrait="a"] .story {
+  background: var(--bg);
 }
 
 body.memories-redesign .page-hero,
@@ -269,6 +311,10 @@ body.memories-redesign .beat {
   cursor: pointer;
 }
 
+body[data-portrait="a"] .stack-print {
+  transition: none;
+}
+
 .stack-print img {
   display: block;
   width: 100%;
@@ -358,6 +404,11 @@ body.memories-redesign .story-end {
   background: #0c090a;
   color: #f7f3ec;
   border: 0;
+}
+
+:root:not([data-theme="dark"]) body.memories-redesign[data-portrait="a"] .story-end {
+  background: var(--bg);
+  color: var(--ink);
 }
 
 body.memories-redesign .story-end .footer-link {
