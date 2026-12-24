@@ -41,6 +41,13 @@ window.MEMORIES = [
     height: 1334
   },
   {
+    date: "2020-04-28",
+    src: "arbor-ppe.webp",
+    alt: "Wilhelm in a white protective suit, mask, and green gloves, standing in a workshop beside a tractor.",
+    width: 1242,
+    height: 1656
+  },
+  {
     date: "2020-08-07",
     src: "algonquin-canoe.webp",
     alt: "Wilhelm carrying a green canoe overhead on a forest trail in Algonquin Park.",
