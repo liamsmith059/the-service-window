@@ -8,7 +8,7 @@
 (function () {
   "use strict";
 
-  var ASSET_VERSION = "20261223n";
+  var ASSET_VERSION = "20261224a";
 
   function bust(url) {
     if (!url) return url;

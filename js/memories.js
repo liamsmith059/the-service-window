@@ -1,7 +1,8 @@
 (function () {
-  var ASSET_VERSION = "20261223n";
+  var ASSET_VERSION = "20261224a";
   var TITLES = {
     "cottage-lawn.webp": "Duty Calls",
+    "algonquin-canoe.webp": "The Portage",
     "barbershop.webp": "A Summit",
     "spacex-welding.webp": "The Seam",
     "moon-landing.webp": "The Property",
@@ -11,6 +12,7 @@
   };
   var CROP = {
     "cottage-lawn.webp": { l: 0, t: 0, r: 0, b: 0 },
+    "algonquin-canoe.webp": { l: 0, t: 0, r: 0, b: 0 },
     "barbershop.webp": { l: 0.054, t: 0.068, r: 0.052, b: 0.142 },
     "spacex-welding.webp": { l: 0.056, t: 0.056, r: 0.056, b: 0.07 },
     "moon-landing.webp": { l: 0.056, t: 0.054, r: 0.055, b: 0.032 },

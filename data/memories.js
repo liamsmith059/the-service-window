@@ -41,6 +41,13 @@ window.MEMORIES = [
     height: 1334
   },
   {
+    date: "2020-08-07",
+    src: "algonquin-canoe.webp",
+    alt: "Wilhelm carrying a green canoe overhead on a forest trail in Algonquin Park.",
+    width: 1200,
+    height: 1600
+  },
+  {
     src: "barbershop.webp",
     alt: "A white-bordered print of Mr. Smithers in a barber's chair with a cigar, having his hair cut by a man in the likeness of Winston Churchill.",
     width: 1402,
