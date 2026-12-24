@@ -1,4 +1,4 @@
-/* Hidden Memories redesign previews. The live /memories/ page does not load this file. */
+/* Memories redesign. Live /memories/ uses the portrait A treatment. */
 
 html:has(body.memories-redesign) {
   scroll-behavior: auto;

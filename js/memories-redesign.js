@@ -1,6 +1,16 @@
 (function () {
   var ASSET_VERSION = "20261224c";
-  var PREVIEW_VERSION = "20261224a";
+  var EXPO_VERSION = "20261224a";
+  var ROOT = (function () {
+    var scripts = document.getElementsByTagName("script");
+    for (var i = 0; i < scripts.length; i++) {
+      var src = scripts[i].getAttribute("src") || "";
+      if (src.indexOf("memories-redesign.js") !== -1) {
+        return src.replace(/js\/memories-redesign\.js.*$/, "");
+      }
+    }
+    return "../";
+  })();
   var TITLES = {
     "cottage-lawn.webp": "Duty Calls",
     "arbor-ppe.webp": "Full Kit",
@@ -36,6 +46,7 @@
   };
   var EXPO = {
     title: "The Floor",
+    date: "2015",
     caption: "I worked the expo floor in the orange shirt, the backwards cap, and the expression of a man who had already been photographed four times. Hands were shaken. A finger was pointed. I stayed for the group picture, which is how these things are settled.",
     photos: [
       { src: "expo-1-flex.webp", alt: "Wilhelm in an orange shirt and backwards cap, shaking hands with a heavily tattooed bodybuilder on the expo floor." },
@@ -61,6 +72,8 @@
   }
 
   function formatDate(value) {
+    var yearOnly = /^(\d{4})$/.exec(value || "");
+    if (yearOnly) return yearOnly[1];
     var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
     if (!match) return "";
     var months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -70,11 +83,11 @@
   }
 
   function memorySrc(entry) {
-    return "../../images/memories/" + entry.src + "?v=" + ASSET_VERSION;
+    return ROOT + "images/memories/" + entry.src + "?v=" + ASSET_VERSION;
   }
 
   function expoSrc(name) {
-    return "../../images/preview/expo/" + name + "?v=" + PREVIEW_VERSION;
+    return ROOT + "images/memories/" + name + "?v=" + EXPO_VERSION;
   }
 
   function cropOf(entry) {
@@ -179,7 +192,7 @@
           '<p class="stack-hint">Tap to spread</p>' +
         "</div>" +
       "</div>" +
-      copyBlock(EXPO.title, "", EXPO.caption);
+      copyBlock(EXPO.title, formatDate(EXPO.date), EXPO.caption);
     var bleed = beat.querySelector(".bleed");
     bleed.style.setProperty("--l", 0);
     bleed.style.setProperty("--t", 0);
@@ -188,32 +201,15 @@
     return beat;
   }
 
-  function insertGroupAfterCottage(entries) {
-    var items = [];
-    var placed = false;
+  function insertGroupByDate(entries) {
+    var items = [{ type: "group" }];
     entries.forEach(function (entry) {
-      var later2020 = entry.date && entry.date >= "2020-04-01";
-      if (!placed && later2020) {
-        items.push({ type: "group" });
-        placed = true;
-      }
       items.push({ type: "single", entry: entry });
-      if (!placed && entry.src === "cottage-lawn.webp") {
-        items.push({ type: "group" });
-        placed = true;
-      }
     });
-    if (!placed) {
-      var undatedAt = items.findIndex(function (item) {
-        return item.type === "single" && !item.entry.date;
-      });
-      if (undatedAt === -1) items.push({ type: "group" });
-      else items.splice(undatedAt, 0, { type: "group" });
-    }
     return items;
   }
 
-  insertGroupAfterCottage(window.MEMORIES).forEach(function (item, i) {
+  insertGroupByDate(window.MEMORIES).forEach(function (item, i) {
     var n = String(i + 1).padStart(2, "0");
     story.insertBefore(item.type === "group" ? groupBeat(n) : singleBeat(item.entry, n), end);
   });
