@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /standard/
 
 Sitemap: https://wilhelmsmithers.ca/sitemap.xml
