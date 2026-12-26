@@ -1,14 +1,14 @@
-const CACHE = "personal-standard-v3";
+const CACHE = "personal-standard-v4";
 const ASSETS = [
   "./",
   "./index.html",
   "./css/app.css",
   "./js/app.js",
   "./manifest.webmanifest",
-  "./apple-touch-icon.png",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/favicon-32.png"
+  "./apple-touch-icon.png?v=2",
+  "./icons/icon-192.png?v=2",
+  "./icons/icon-512.png?v=2",
+  "./icons/favicon-32.png?v=2"
 ];
 
 self.addEventListener("install", (event) => {
