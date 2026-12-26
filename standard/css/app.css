@@ -145,6 +145,10 @@ body { min-height: 100dvh; }
   text-overflow: ellipsis;
 }
 
+@media (max-width: 420px) {
+  .brand-name { display: none; }
+}
+
 .icon-btn,
 .tabbar a,
 button,
@@ -153,7 +157,15 @@ button,
   -webkit-tap-highlight-color: transparent;
 }
 
-.icon-btn {
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.icon-btn,
+.sync-pill {
   min-height: 36px;
   min-width: 36px;
   border: 1px solid var(--line);
@@ -164,6 +176,28 @@ button,
   font-weight: 500;
   border-radius: 999px;
   padding: 6px 12px;
+}
+
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--done);
+}
+
+.sync-pill.is-offline .sync-dot { background: var(--muted); }
+.sync-pill.is-error .sync-dot { background: var(--danger); }
+
+.sync-card .sync-status {
+  margin: 0;
+  color: var(--muted);
 }
 
 .main {
@@ -534,6 +568,8 @@ label.field, .field {
 }
 
 input[type="text"],
+input[type="password"],
+input[type="email"],
 input[type="number"],
 input[type="date"],
 input[type="file"],
@@ -620,6 +656,7 @@ textarea { min-height: 88px; resize: vertical; }
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   width: 100%;
   min-height: 52px;
   border: 0;
@@ -630,6 +667,12 @@ textarea { min-height: 88px; resize: vertical; }
   font: inherit;
   text-align: left;
   padding: 0;
+  white-space: nowrap;
+}
+
+.more-list .muted {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .more-list li:last-child a { border-bottom: 0; }
