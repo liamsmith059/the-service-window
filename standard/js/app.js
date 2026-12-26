@@ -61,7 +61,10 @@
     flash: "",
     syncMessage: "",
     syncEmail: "",
-    syncPassword: ""
+    syncPassword: "",
+    menuOpen: false,
+    menuSyncOpen: true,
+    authBusy: false
   };
 
   var cloud = {
@@ -503,6 +506,7 @@
     applyTheme();
     navCurrent();
     updateSyncPill();
+    renderMenu();
     evaluateProgression();
     var main = document.getElementById("main");
     if (ui.route === "today") main.innerHTML = renderToday();
@@ -511,6 +515,7 @@
     else if (ui.route === "stats") main.innerHTML = renderStats();
     else main.innerHTML = renderMore();
     bind(main);
+    restoreAuthFields();
   }
 
   function renderToday() {
@@ -914,16 +919,54 @@
   }
 
   function updateSyncPill() {
-    var pill = document.getElementById("sync-pill");
-    if (!pill) return;
-    var label = pill.querySelector(".sync-label");
-    var dot = pill.querySelector(".sync-dot");
+    var btn = document.getElementById("menu-btn");
+    var dot = document.getElementById("menu-sync-dot");
     var signedIn = !!cloud.session;
-    if (label) label.textContent = signedIn ? syncStatusLabel() : "Sign in";
     if (dot) dot.hidden = !signedIn;
-    pill.classList.toggle("is-offline", signedIn && (!navigator.onLine || cloud.status === "offline"));
-    pill.classList.toggle("is-error", signedIn && cloud.status === "error");
-    pill.setAttribute("aria-label", signedIn ? "Cloud sync status: " + syncStatusLabel() : "Sign in to cloud sync");
+    if (btn) {
+      btn.classList.toggle("is-offline", signedIn && (!navigator.onLine || cloud.status === "offline"));
+      btn.classList.toggle("is-error", signedIn && cloud.status === "error");
+      btn.setAttribute("aria-label", signedIn ? "Menu, cloud sync " + syncStatusLabel() : "Menu");
+    }
+    var summary = document.getElementById("menu-sync-summary");
+    if (summary) summary.textContent = signedIn ? syncStatusLabel() : "Sign in";
+  }
+
+  function setMenuOpen(open) {
+    ui.menuOpen = !!open;
+    var menu = document.getElementById("app-menu");
+    var backdrop = document.getElementById("menu-backdrop");
+    var btn = document.getElementById("menu-btn");
+    if (!menu || !backdrop || !btn) return;
+    btn.setAttribute("aria-expanded", ui.menuOpen ? "true" : "false");
+    document.body.classList.toggle("menu-open", ui.menuOpen);
+    if (ui.menuOpen) {
+      menu.hidden = false;
+      backdrop.hidden = false;
+      renderMenu();
+      requestAnimationFrame(function () { menu.classList.add("is-open"); });
+    } else {
+      menu.classList.remove("is-open");
+      backdrop.hidden = true;
+      menu.hidden = true;
+    }
+  }
+
+  function renderMenu() {
+    var panel = document.getElementById("menu-sync-panel");
+    var toggle = document.getElementById("menu-sync-toggle");
+    if (!panel || !toggle) return;
+    toggle.setAttribute("aria-expanded", ui.menuSyncOpen ? "true" : "false");
+    panel.hidden = !ui.menuSyncOpen;
+    if (ui.menuSyncOpen) {
+      panel.innerHTML = renderSyncBody("menu");
+      bind(panel);
+      restoreAuthFields();
+    }
+    document.querySelectorAll("[data-theme-set]").forEach(function (el) {
+      el.classList.toggle("is-active", el.getAttribute("data-theme-set") === (state.settings.theme === "dark" ? "dark" : "light"));
+    });
+    updateSyncPill();
   }
 
   function renderSyncCard() {
@@ -936,15 +979,17 @@
       '<div class="stack card section sync-card">' + renderSyncBody() + "</div>";
   }
 
-  function renderSyncBody() {
+  function renderSyncBody(prefix) {
+    prefix = prefix || "page";
     var html = "";
-    if (ui.syncMessage) html += '<p class="sync-status">' + escapeHtml(ui.syncMessage) + "</p>";
+    var busy = ui.authBusy ? " disabled" : "";
+    if (ui.syncMessage) html += '<p class="sync-status" role="status">' + escapeHtml(ui.syncMessage) + "</p>";
     if (!cloud.session) {
-      html += '<div class="stack">';
-      html += '<label class="field">Email<input type="email" id="sync-email" autocomplete="username" inputmode="email" value="' + escapeHtml(ui.syncEmail) + '"></label>';
-      html += '<label class="field">Password<input type="password" id="sync-password" autocomplete="current-password" value="' + escapeHtml(ui.syncPassword) + '"></label>';
-      html += '<div class="actions"><button class="btn primary" type="button" data-action="sign-in">Sign in</button>';
-      html += '<button class="btn quiet" type="button" data-action="sign-up">Create account</button></div></div>';
+      html += '<form class="stack sync-form" data-sync-form="' + prefix + '" novalidate>';
+      html += '<label class="field">Email<input class="sync-email" type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" value="' + escapeHtml(ui.syncEmail) + '"' + busy + "></label>";
+      html += '<label class="field">Password<input class="sync-password" type="password" name="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" value="' + escapeHtml(ui.syncPassword) + '"' + busy + "></label>";
+      html += '<div class="actions"><button class="btn primary" type="submit"' + busy + ">" + (ui.authBusy ? "Signing in…" : "Sign in") + "</button>";
+      html += '<button class="btn quiet" type="button" data-action="sign-up"' + busy + ">Create account</button></div></form>";
       return html;
     }
     html += '<p class="sync-status">Signed in as ' + escapeHtml(cloud.session.user.email || "your account") + "</p>";
@@ -1106,6 +1151,33 @@
     });
     var importFile = root.querySelector("#import-file");
     if (importFile) importFile.addEventListener("change", onImport);
+    bindSyncForms(root);
+  }
+
+  function restoreAuthFields() {
+    document.querySelectorAll(".sync-form").forEach(function (form) {
+      var email = form.querySelector(".sync-email");
+      var pass = form.querySelector(".sync-password");
+      if (email && ui.syncEmail) email.value = ui.syncEmail;
+      if (pass && ui.syncPassword) pass.value = ui.syncPassword;
+    });
+  }
+
+  function bindSyncForms(root) {
+    root.querySelectorAll(".sync-form").forEach(function (form) {
+      if (form.getAttribute("data-sync-bound") === "1") return;
+      form.setAttribute("data-sync-bound", "1");
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        signIn(form);
+      });
+      form.querySelectorAll(".sync-email, .sync-password").forEach(function (el) {
+        el.addEventListener("input", function () {
+          if (el.classList.contains("sync-email")) ui.syncEmail = el.value;
+          else ui.syncPassword = el.value;
+        });
+      });
+    });
   }
 
   function onAction(event) {
@@ -1113,8 +1185,8 @@
     var action = el.getAttribute("data-action");
     var id = el.getAttribute("data-id");
     var day = dayRecord(ui.dateKey);
-    if (action === "sign-in") { signIn(); }
-    else if (action === "sign-up") { signUp(); }
+    if (action === "sign-in") { signIn(el.closest("form")); }
+    else if (action === "sign-up") { signUp(el.closest("form")); }
     else if (action === "sign-out") { signOut(); }
     else if (action === "sync-now") { pullAndMergeCloud(); }
     else if (action === "prev-day") { ui.dateKey = addDays(ui.dateKey, -1); render(); }
@@ -1248,12 +1320,6 @@
     reader.readAsText(file);
   }
 
-  function onThemeToggle() {
-    state.settings.theme = state.settings.theme === "dark" ? "light" : "dark";
-    save();
-    applyTheme();
-  }
-
   function hasMeaningfulEdits(data) {
     if (!data || typeof data !== "object") return false;
     if (data.lastModified) return true;
@@ -1368,7 +1434,7 @@
       if (result.error) throw result.error;
       cloud.lastSynced = payload.updated_at;
       setSyncStatus("synced", "Synced.");
-      if (ui.morePage === "sync" || (ui.route === "more" && ui.morePage === "menu")) render();
+      if (ui.morePage === "sync" || (ui.route === "more" && ui.morePage === "menu") || ui.menuOpen) render();
       else updateSyncPill();
     } catch (err) {
       setSyncStatus(navigator.onLine ? "error" : "offline", (err && err.message) || "Could not sync right now.");
@@ -1417,50 +1483,30 @@
     render();
   }
 
-  function readAuthFields() {
-    var emailEl = document.getElementById("sync-email");
-    var passEl = document.getElementById("sync-password");
+  function readAuthFields(form) {
+    var root = form || document.querySelector(".app-menu.is-open .sync-form") || document.querySelector("#main .sync-form") || document;
+    var emailEl = root.querySelector ? root.querySelector(".sync-email") : null;
+    var passEl = root.querySelector ? root.querySelector(".sync-password") : null;
     return {
-      email: emailEl ? emailEl.value.trim() : "",
-      password: passEl ? passEl.value : ""
+      email: emailEl ? emailEl.value.trim() : (ui.syncEmail || ""),
+      password: passEl ? passEl.value : (ui.syncPassword || "")
     };
   }
 
-  async function signIn() {
-    if (!cloud.client) {
-      ui.syncMessage = "Cloud sync is unavailable right now.";
-      render();
-      return;
-    }
-    var fields = readAuthFields();
-    ui.syncEmail = fields.email;
-    ui.syncPassword = fields.password;
-    if (!fields.email || !fields.password) {
-      ui.syncMessage = "Enter your email and password.";
-      render();
-      return;
-    }
-    ui.syncMessage = "Signing in…";
-    render();
-    var result = await cloud.client.auth.signInWithPassword({ email: fields.email, password: fields.password });
-    if (result.error) {
-      ui.syncMessage = /invalid/i.test(result.error.message || "") ? "Invalid credentials." : (result.error.message || "Invalid credentials.");
-      render();
-      return;
-    }
-    cloud.session = result.data.session;
-    ui.syncPassword = "";
-    ui.syncMessage = "Signed in.";
-    await pullAndMergeCloud();
+  function authUnavailableMessage() {
+    if (!navigator.onLine) return "You are offline. Connect to sign in. The local record still works.";
+    if (!window.supabase || !window.supabase.createClient) return "Cloud sync library did not load. The local record still works.";
+    return "Cloud sync is unavailable right now.";
   }
 
-  async function signUp() {
+  async function signIn(form) {
+    if (ui.authBusy) return;
     if (!cloud.client) {
-      ui.syncMessage = "Cloud sync is unavailable right now.";
+      ui.syncMessage = authUnavailableMessage();
       render();
       return;
     }
-    var fields = readAuthFields();
+    var fields = readAuthFields(form);
     ui.syncEmail = fields.email;
     ui.syncPassword = fields.password;
     if (!fields.email || !fields.password) {
@@ -1468,23 +1514,75 @@
       render();
       return;
     }
-    ui.syncMessage = "Creating account…";
-    render();
-    var result = await cloud.client.auth.signUp({ email: fields.email, password: fields.password });
-    if (result.error) {
-      ui.syncMessage = result.error.message || "Could not create the account.";
+    if (!navigator.onLine) {
+      ui.syncMessage = "You are offline. Connect to sign in. The local record still works.";
       render();
       return;
     }
-    if (result.data.session) {
+    ui.authBusy = true;
+    ui.syncMessage = "Signing in…";
+    render();
+    try {
+      var result = await cloud.client.auth.signInWithPassword({ email: fields.email, password: fields.password });
+      if (result.error) {
+        ui.syncMessage = /invalid/i.test(result.error.message || "") ? "Invalid credentials." : (result.error.message || "Invalid credentials.");
+        return;
+      }
       cloud.session = result.data.session;
       ui.syncPassword = "";
-      ui.syncMessage = "Account created.";
+      ui.syncMessage = "Signed in.";
       await pullAndMergeCloud();
+    } catch (err) {
+      ui.syncMessage = (err && err.message) || "Could not sign in right now.";
+    } finally {
+      ui.authBusy = false;
+      render();
+    }
+  }
+
+  async function signUp(form) {
+    if (ui.authBusy) return;
+    if (!cloud.client) {
+      ui.syncMessage = authUnavailableMessage();
+      render();
       return;
     }
-    ui.syncMessage = "Confirmation email sent. Confirm it, then sign in.";
+    var fields = readAuthFields(form);
+    ui.syncEmail = fields.email;
+    ui.syncPassword = fields.password;
+    if (!fields.email || !fields.password) {
+      ui.syncMessage = "Enter your email and password.";
+      render();
+      return;
+    }
+    if (!navigator.onLine) {
+      ui.syncMessage = "You are offline. Connect to create an account. The local record still works.";
+      render();
+      return;
+    }
+    ui.authBusy = true;
+    ui.syncMessage = "Creating account…";
     render();
+    try {
+      var result = await cloud.client.auth.signUp({ email: fields.email, password: fields.password });
+      if (result.error) {
+        ui.syncMessage = result.error.message || "Could not create the account.";
+        return;
+      }
+      if (result.data.session) {
+        cloud.session = result.data.session;
+        ui.syncPassword = "";
+        ui.syncMessage = "Account created.";
+        await pullAndMergeCloud();
+        return;
+      }
+      ui.syncMessage = "Confirmation email sent. Confirm it, then sign in.";
+    } catch (err) {
+      ui.syncMessage = (err && err.message) || "Could not create the account.";
+    } finally {
+      ui.authBusy = false;
+      render();
+    }
   }
 
   async function signOut() {
@@ -1497,21 +1595,35 @@
 
   async function initCloud() {
     if (!window.supabase || !window.supabase.createClient) {
-      ui.syncMessage = "Cloud sync library did not load. The local record still works.";
+      ui.syncMessage = navigator.onLine
+        ? "Cloud sync library did not load. The local record still works."
+        : "You are offline. Connect to sign in. The local record still works.";
       updateSyncPill();
+      renderMenu();
       return;
     }
-    cloud.client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-    });
+    try {
+      cloud.client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+    } catch (err) {
+      ui.syncMessage = "Cloud sync could not start. The local record still works.";
+      updateSyncPill();
+      renderMenu();
+      return;
+    }
     var sessionResult = await cloud.client.auth.getSession();
     cloud.session = sessionResult.data && sessionResult.data.session;
     cloud.client.auth.onAuthStateChange(function (event, session) {
       cloud.session = session;
       updateSyncPill();
+      if (ui.menuOpen) renderMenu();
     });
     if (cloud.session) await pullAndMergeCloud();
-    else updateSyncPill();
+    else {
+      updateSyncPill();
+      renderMenu();
+    }
   }
 
   function init() {
@@ -1521,9 +1633,29 @@
     ui.weekKey = weekStartKey(ui.dateKey);
     ui.monthKey = monthKey(ui.dateKey);
     setRouteFromHash();
-    document.getElementById("theme-toggle").addEventListener("click", onThemeToggle);
-    document.getElementById("sync-pill").addEventListener("click", function () {
-      location.hash = "#sync";
+    document.getElementById("menu-btn").addEventListener("click", function () {
+      setMenuOpen(!ui.menuOpen);
+    });
+    document.getElementById("menu-close").addEventListener("click", function () {
+      setMenuOpen(false);
+    });
+    document.getElementById("menu-backdrop").addEventListener("click", function () {
+      setMenuOpen(false);
+    });
+    document.getElementById("menu-sync-toggle").addEventListener("click", function () {
+      ui.menuSyncOpen = !ui.menuSyncOpen;
+      renderMenu();
+    });
+    document.querySelectorAll("[data-theme-set]").forEach(function (el) {
+      el.addEventListener("click", function () {
+        state.settings.theme = el.getAttribute("data-theme-set") === "dark" ? "dark" : "light";
+        save();
+        applyTheme();
+        renderMenu();
+      });
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && ui.menuOpen) setMenuOpen(false);
     });
     window.addEventListener("hashchange", function () {
       setRouteFromHash();
@@ -1533,9 +1665,13 @@
       if (cloud.session) flushCloudPush();
     });
     window.addEventListener("offline", function () {
-      if (!cloud.session) return;
+      if (!cloud.session) {
+        if (!cloud.client) ui.syncMessage = "You are offline. Connect to sign in. The local record still works.";
+        if (ui.menuOpen || ui.route === "more") render();
+        return;
+      }
       setSyncStatus("offline", "Offline. Changes stay on this device until you reconnect.");
-      if (ui.route === "more") render();
+      if (ui.route === "more" || ui.menuOpen) render();
     });
     document.addEventListener("visibilitychange", function () {
       if (!cloud.session) return;
@@ -1545,7 +1681,7 @@
     render();
     initCloud();
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js").catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=6", { updateViaCache: "none" }).catch(function () {});
     }
   }
 
