@@ -4,6 +4,9 @@
   var STORAGE_KEY = "personal-standard:v1";
   var SCHEMA_VERSION = 1;
   var PROGRAMME_DAYS = 90;
+  var SUPABASE_URL = "https://yefgzqbbfkjcyrcgkool.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_o2cISHpUPK1Q0ki5qB5KpQ_j5AHelte";
+  var SYNC_TABLE = "personal_standard_state";
 
   var MINIMUM_ITEMS = [
     { id: "min-reading", title: "Reading", description: "Five pages.", mapsTo: "reading", measure: "reading" },
@@ -55,7 +58,20 @@
     morePage: "menu",
     editingHabit: null,
     editingGoal: null,
-    flash: ""
+    flash: "",
+    syncMessage: "",
+    syncEmail: "",
+    syncPassword: ""
+  };
+
+  var cloud = {
+    client: null,
+    session: null,
+    status: "signed-out",
+    lastSynced: "",
+    pushTimer: null,
+    applyingRemote: false,
+    syncing: false
   };
 
   var state = null;
@@ -167,7 +183,8 @@
       goals: Array.isArray(data.goals) && data.goals.length ? data.goals : base.goals,
       books: Array.isArray(data.books) ? data.books : [],
       proposals: Array.isArray(data.proposals) ? data.proposals : [],
-      dismissed: data.dismissed && typeof data.dismissed === "object" ? data.dismissed : {}
+      dismissed: data.dismissed && typeof data.dismissed === "object" ? data.dismissed : {},
+      lastModified: data.lastModified || ""
     };
     if (!out.settings.name) out.settings.name = "Liam";
     if (!out.settings.startDate) out.settings.startDate = localDateKey();
@@ -187,11 +204,16 @@
     } catch (e) {
       state = defaultState();
     }
-    save();
+    save({ touch: false });
   }
 
-  function save() {
+  function save(opts) {
+    opts = opts || {};
+    if (opts.touch !== false && !cloud.applyingRemote) {
+      state.lastModified = new Date().toISOString();
+    }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (opts.touch !== false && !cloud.applyingRemote) scheduleCloudPush();
   }
 
   function applyTheme() {
@@ -460,13 +482,13 @@
     var hash = (location.hash || "#today").replace("#", "");
     var parts = hash.split("/");
     var route = parts[0] || "today";
-    if (["today", "review", "standard", "stats", "more", "habits", "settings", "backup"].indexOf(route) === -1) route = "today";
-    if (route === "habits" || route === "settings" || route === "backup") {
+    if (["today", "review", "standard", "stats", "more", "habits", "settings", "backup", "sync"].indexOf(route) === -1) route = "today";
+    if (route === "habits" || route === "settings" || route === "backup" || route === "sync") {
       ui.morePage = route;
       ui.route = "more";
     } else {
       ui.route = route;
-      if (route === "more" && !parts[1]) ui.morePage = ui.morePage || "menu";
+      if (route === "more") ui.morePage = parts[1] || "menu";
     }
   }
 
@@ -480,6 +502,7 @@
   function render() {
     applyTheme();
     navCurrent();
+    updateSyncPill();
     evaluateProgression();
     var main = document.getElementById("main");
     if (ui.route === "today") main.innerHTML = renderToday();
@@ -871,12 +894,72 @@
     if (ui.morePage === "habits") return renderHabitsAdmin();
     if (ui.morePage === "settings") return renderSettings();
     if (ui.morePage === "backup") return renderBackup();
-    return '<section class="hero"><p class="kicker">More</p><h1>Keep it quiet.</h1><p class="lede">Habits, settings, and a backup of this device.</p></section>' +
+    if (ui.morePage === "sync") return renderSync();
+    return '<section class="hero"><p class="kicker">More</p><h1>Keep it quiet.</h1><p class="lede">Habits, settings, cloud sync, and a backup of this device.</p></section>' +
+      renderSyncCard() +
       '<ul class="more-list">' +
+      '<li><a href="#sync">Cloud Sync <span class="muted">Devices</span></a></li>' +
       '<li><a href="#habits">Habits <span class="muted">Edit, add, remove</span></a></li>' +
       '<li><a href="#settings">Settings <span class="muted">Name, start date, theme</span></a></li>' +
       '<li><a href="#backup">Backup <span class="muted">Export and restore</span></a></li>' +
       "</ul>";
+  }
+
+  function syncStatusLabel() {
+    if (!cloud.session) return "Sign in";
+    if (!navigator.onLine || cloud.status === "offline") return "Offline";
+    if (cloud.status === "syncing") return "Syncing…";
+    if (cloud.status === "error") return "Sync issue";
+    return "Synced";
+  }
+
+  function updateSyncPill() {
+    var pill = document.getElementById("sync-pill");
+    if (!pill) return;
+    var label = pill.querySelector(".sync-label");
+    var dot = pill.querySelector(".sync-dot");
+    var signedIn = !!cloud.session;
+    if (label) label.textContent = signedIn ? syncStatusLabel() : "Sign in";
+    if (dot) dot.hidden = !signedIn;
+    pill.classList.toggle("is-offline", signedIn && (!navigator.onLine || cloud.status === "offline"));
+    pill.classList.toggle("is-error", signedIn && cloud.status === "error");
+    pill.setAttribute("aria-label", signedIn ? "Cloud sync status: " + syncStatusLabel() : "Sign in to cloud sync");
+  }
+
+  function renderSyncCard() {
+    return '<section class="section card sync-card"><p class="kicker">Cloud Sync</p>' + renderSyncBody() + "</section>";
+  }
+
+  function renderSync() {
+    return '<section class="hero"><p class="kicker">Cloud Sync</p><h1>Keep every device current.</h1><p class="lede">Sign in once. The local record still works offline.</p></section>' +
+      '<p><a class="chip" href="#more">Back</a></p>' +
+      '<div class="stack card section sync-card">' + renderSyncBody() + "</div>";
+  }
+
+  function renderSyncBody() {
+    var html = "";
+    if (ui.syncMessage) html += '<p class="sync-status">' + escapeHtml(ui.syncMessage) + "</p>";
+    if (!cloud.session) {
+      html += '<div class="stack">';
+      html += '<label class="field">Email<input type="email" id="sync-email" autocomplete="username" inputmode="email" value="' + escapeHtml(ui.syncEmail) + '"></label>';
+      html += '<label class="field">Password<input type="password" id="sync-password" autocomplete="current-password" value="' + escapeHtml(ui.syncPassword) + '"></label>';
+      html += '<div class="actions"><button class="btn primary" type="button" data-action="sign-in">Sign in</button>';
+      html += '<button class="btn quiet" type="button" data-action="sign-up">Create account</button></div></div>';
+      return html;
+    }
+    html += '<p class="sync-status">Signed in as ' + escapeHtml(cloud.session.user.email || "your account") + "</p>";
+    html += '<p class="hint">' + (cloud.lastSynced ? "Last synced " + escapeHtml(formatSyncTime(cloud.lastSynced)) : "Not synced yet") + " · " + escapeHtml(syncStatusLabel()) + "</p>";
+    html += '<div class="actions"><button class="btn primary" type="button" data-action="sync-now">Sync now</button>';
+    html += '<button class="btn quiet" type="button" data-action="sign-out">Sign out</button></div>';
+    return html;
+  }
+
+  function formatSyncTime(iso) {
+    try {
+      return new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    } catch (e) {
+      return iso;
+    }
   }
 
   function renderHabitsAdmin() {
@@ -1030,7 +1113,11 @@
     var action = el.getAttribute("data-action");
     var id = el.getAttribute("data-id");
     var day = dayRecord(ui.dateKey);
-    if (action === "prev-day") { ui.dateKey = addDays(ui.dateKey, -1); render(); }
+    if (action === "sign-in") { signIn(); }
+    else if (action === "sign-up") { signUp(); }
+    else if (action === "sign-out") { signOut(); }
+    else if (action === "sync-now") { pullAndMergeCloud(); }
+    else if (action === "prev-day") { ui.dateKey = addDays(ui.dateKey, -1); render(); }
     else if (action === "next-day") { ui.dateKey = addDays(ui.dateKey, 1); render(); }
     else if (action === "yesterday") { ui.dateKey = addDays(localDateKey(), -1); render(); }
     else if (action === "goto-today") { ui.dateKey = localDateKey(); render(); }
@@ -1167,6 +1254,266 @@
     applyTheme();
   }
 
+  function hasMeaningfulEdits(data) {
+    if (!data || typeof data !== "object") return false;
+    if (data.lastModified) return true;
+    if (data.days && Object.keys(data.days).length) return true;
+    if (data.weeks && Object.keys(data.weeks).length) return true;
+    if (data.months && Object.keys(data.months).length) return true;
+    if (data.books && data.books.length) return true;
+    if (data.habits && data.habits.some(function (h) { return h && (h.archived || (!h.phase && h.id && String(h.id).indexOf("habit-") === 0)); })) return true;
+    if (data.goals && data.goals.some(function (g) { return g && ((g.progress && g.progress > 0) || (g.notes && g.notes.trim()) || (g.milestones && g.milestones.length)); })) return true;
+    return false;
+  }
+
+  function cloudStateEmpty(row) {
+    return !row || !row.state || typeof row.state !== "object" || !Object.keys(row.state).length;
+  }
+
+  function newerStamp(a, b) {
+    var ta = Date.parse((a && a.lastModified) || "") || 0;
+    var tb = Date.parse((b && b.lastModified) || "") || 0;
+    return ta >= tb ? a : b;
+  }
+
+  function mergeByKey(olderMap, newerMap) {
+    var out = {};
+    var keys = {};
+    Object.keys(olderMap || {}).forEach(function (k) { keys[k] = true; });
+    Object.keys(newerMap || {}).forEach(function (k) { keys[k] = true; });
+    Object.keys(keys).forEach(function (k) {
+      if (olderMap && olderMap[k] && newerMap && newerMap[k]) out[k] = newerMap[k];
+      else out[k] = (newerMap && newerMap[k]) || (olderMap && olderMap[k]);
+    });
+    return out;
+  }
+
+  function mergeById(olderList, newerList, mergeItem) {
+    var map = {};
+    var order = [];
+    function take(item) {
+      if (!item) return;
+      var id = item.id || String(item.title || "").toLowerCase();
+      if (!id) return;
+      if (!map[id]) order.push(id);
+      map[id] = map[id] && mergeItem ? mergeItem(map[id], item) : item;
+    }
+    (olderList || []).forEach(take);
+    (newerList || []).forEach(take);
+    return order.map(function (id) { return map[id]; });
+  }
+
+  function mergeGoal(older, newer) {
+    var merged = Object.assign({}, older, newer);
+    merged.milestones = mergeById(older.milestones, newer.milestones);
+    return merged;
+  }
+
+  function mergeStates(localState, cloudState) {
+    var local = migrate(localState || {});
+    var remote = migrate(cloudState || {});
+    var preferLocal = newerStamp(local, remote) === local;
+    var newer = preferLocal ? local : remote;
+    var older = preferLocal ? remote : local;
+    var merged = migrate(newer);
+    merged.days = mergeByKey(older.days, newer.days);
+    merged.weeks = mergeByKey(older.weeks, newer.weeks);
+    merged.months = mergeByKey(older.months, newer.months);
+    merged.dismissed = Object.assign({}, older.dismissed || {}, newer.dismissed || {});
+    merged.books = mergeById(older.books, newer.books);
+    merged.goals = mergeById(older.goals, newer.goals, mergeGoal);
+    merged.habits = mergeById(older.habits, newer.habits);
+    merged.proposals = mergeById(older.proposals, newer.proposals);
+    merged.lastModified = new Date().toISOString();
+    return merged;
+  }
+
+  function setSyncStatus(status, message) {
+    cloud.status = status;
+    if (message != null) ui.syncMessage = message;
+    updateSyncPill();
+  }
+
+  function scheduleCloudPush() {
+    if (!cloud.session || cloud.applyingRemote) return;
+    if (cloud.pushTimer) clearTimeout(cloud.pushTimer);
+    cloud.pushTimer = setTimeout(function () {
+      cloud.pushTimer = null;
+      pushCloudState();
+    }, 800);
+  }
+
+  function flushCloudPush() {
+    if (cloud.pushTimer) {
+      clearTimeout(cloud.pushTimer);
+      cloud.pushTimer = null;
+    }
+    return pushCloudState();
+  }
+
+  async function pushCloudState() {
+    if (!cloud.client || !cloud.session) return;
+    if (!navigator.onLine) {
+      setSyncStatus("offline", "Offline. Changes stay on this device until you reconnect.");
+      return;
+    }
+    setSyncStatus("syncing");
+    try {
+      var payload = {
+        user_id: cloud.session.user.id,
+        state: state,
+        updated_at: new Date().toISOString()
+      };
+      var result = await cloud.client.from(SYNC_TABLE).upsert(payload, { onConflict: "user_id" });
+      if (result.error) throw result.error;
+      cloud.lastSynced = payload.updated_at;
+      setSyncStatus("synced", "Synced.");
+      if (ui.morePage === "sync" || (ui.route === "more" && ui.morePage === "menu")) render();
+      else updateSyncPill();
+    } catch (err) {
+      setSyncStatus(navigator.onLine ? "error" : "offline", (err && err.message) || "Could not sync right now.");
+      if (ui.route === "more") render();
+    }
+  }
+
+  async function pullAndMergeCloud() {
+    if (!cloud.client || !cloud.session) return;
+    if (!navigator.onLine) {
+      setSyncStatus("offline", "Offline. Showing the record on this device.");
+      return;
+    }
+    if (cloud.syncing) return;
+    cloud.syncing = true;
+    setSyncStatus("syncing", "Syncing…");
+    try {
+      var result = await cloud.client.from(SYNC_TABLE).select("state, updated_at").eq("user_id", cloud.session.user.id).maybeSingle();
+      if (result.error) throw result.error;
+      if (cloudStateEmpty(result.data)) {
+        await pushCloudState();
+      } else {
+        var remote = result.data.state;
+        if (!remote.lastModified && result.data.updated_at) remote.lastModified = result.data.updated_at;
+        var localHas = hasMeaningfulEdits(state);
+        var remoteHas = hasMeaningfulEdits(remote);
+        var next;
+        if (!localHas && remoteHas) next = migrate(remote);
+        else if (localHas && remoteHas) next = mergeStates(state, remote);
+        else next = migrate(state);
+        cloud.applyingRemote = true;
+        state = next;
+        save({ touch: false });
+        cloud.applyingRemote = false;
+        applyTheme();
+        await pushCloudState();
+        cloud.syncing = false;
+        render();
+        return;
+      }
+    } catch (err) {
+      cloud.applyingRemote = false;
+      setSyncStatus(navigator.onLine ? "error" : "offline", (err && err.message) || "Could not load cloud sync.");
+    }
+    cloud.syncing = false;
+    render();
+  }
+
+  function readAuthFields() {
+    var emailEl = document.getElementById("sync-email");
+    var passEl = document.getElementById("sync-password");
+    return {
+      email: emailEl ? emailEl.value.trim() : "",
+      password: passEl ? passEl.value : ""
+    };
+  }
+
+  async function signIn() {
+    if (!cloud.client) {
+      ui.syncMessage = "Cloud sync is unavailable right now.";
+      render();
+      return;
+    }
+    var fields = readAuthFields();
+    ui.syncEmail = fields.email;
+    ui.syncPassword = fields.password;
+    if (!fields.email || !fields.password) {
+      ui.syncMessage = "Enter your email and password.";
+      render();
+      return;
+    }
+    ui.syncMessage = "Signing in…";
+    render();
+    var result = await cloud.client.auth.signInWithPassword({ email: fields.email, password: fields.password });
+    if (result.error) {
+      ui.syncMessage = /invalid/i.test(result.error.message || "") ? "Invalid credentials." : (result.error.message || "Invalid credentials.");
+      render();
+      return;
+    }
+    cloud.session = result.data.session;
+    ui.syncPassword = "";
+    ui.syncMessage = "Signed in.";
+    await pullAndMergeCloud();
+  }
+
+  async function signUp() {
+    if (!cloud.client) {
+      ui.syncMessage = "Cloud sync is unavailable right now.";
+      render();
+      return;
+    }
+    var fields = readAuthFields();
+    ui.syncEmail = fields.email;
+    ui.syncPassword = fields.password;
+    if (!fields.email || !fields.password) {
+      ui.syncMessage = "Enter your email and password.";
+      render();
+      return;
+    }
+    ui.syncMessage = "Creating account…";
+    render();
+    var result = await cloud.client.auth.signUp({ email: fields.email, password: fields.password });
+    if (result.error) {
+      ui.syncMessage = result.error.message || "Could not create the account.";
+      render();
+      return;
+    }
+    if (result.data.session) {
+      cloud.session = result.data.session;
+      ui.syncPassword = "";
+      ui.syncMessage = "Account created.";
+      await pullAndMergeCloud();
+      return;
+    }
+    ui.syncMessage = "Confirmation email sent. Confirm it, then sign in.";
+    render();
+  }
+
+  async function signOut() {
+    if (cloud.client) await cloud.client.auth.signOut();
+    cloud.session = null;
+    cloud.lastSynced = "";
+    setSyncStatus("signed-out", "Signed out. This device still keeps the local record.");
+    render();
+  }
+
+  async function initCloud() {
+    if (!window.supabase || !window.supabase.createClient) {
+      ui.syncMessage = "Cloud sync library did not load. The local record still works.";
+      updateSyncPill();
+      return;
+    }
+    cloud.client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
+    var sessionResult = await cloud.client.auth.getSession();
+    cloud.session = sessionResult.data && sessionResult.data.session;
+    cloud.client.auth.onAuthStateChange(function (event, session) {
+      cloud.session = session;
+      updateSyncPill();
+    });
+    if (cloud.session) await pullAndMergeCloud();
+    else updateSyncPill();
+  }
+
   function init() {
     load();
     applyTheme();
@@ -1175,11 +1522,28 @@
     ui.monthKey = monthKey(ui.dateKey);
     setRouteFromHash();
     document.getElementById("theme-toggle").addEventListener("click", onThemeToggle);
+    document.getElementById("sync-pill").addEventListener("click", function () {
+      location.hash = "#sync";
+    });
     window.addEventListener("hashchange", function () {
       setRouteFromHash();
       render();
     });
+    window.addEventListener("online", function () {
+      if (cloud.session) flushCloudPush();
+    });
+    window.addEventListener("offline", function () {
+      if (!cloud.session) return;
+      setSyncStatus("offline", "Offline. Changes stay on this device until you reconnect.");
+      if (ui.route === "more") render();
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (!cloud.session) return;
+      if (document.visibilityState === "hidden") flushCloudPush();
+      else pullAndMergeCloud();
+    });
     render();
+    initCloud();
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js").catch(function () {});
     }

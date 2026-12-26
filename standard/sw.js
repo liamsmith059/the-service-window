@@ -1,4 +1,4 @@
-const CACHE = "personal-standard-v4";
+const CACHE = "personal-standard-v5";
 const ASSETS = [
   "./",
   "./index.html",
@@ -23,6 +23,9 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.hostname.indexOf("supabase.co") !== -1 || url.hostname.indexOf("jsdelivr.net") !== -1) return;
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const fetched = fetch(event.request)
