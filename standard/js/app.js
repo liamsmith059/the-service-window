@@ -198,7 +198,7 @@
     var theme = state.settings.theme === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", theme);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", theme === "dark" ? "#141311" : "#f3eee6");
+    if (meta) meta.setAttribute("content", theme === "dark" ? "#000000" : "#f5f5f7");
   }
 
   function blankDay() {
@@ -519,24 +519,24 @@
     html += '<input type="date" id="date-pick" value="' + escapeHtml(key) + '" aria-label="Choose a date">';
     html += "</div></section>";
 
-    html += '<section class="progress-block"><div class="progress-label"><span class="muted">Daily completion</span><strong>' + completion.pct + "%</strong></div>";
+    html += '<section class="progress-block card"><div class="progress-label"><span class="muted">Daily completion</span><strong>' + completion.pct + "%</strong></div>";
     html += '<div class="bar" aria-hidden="true"><span style="width:' + completion.pct + '%"></span></div>';
     html += '<p class="hint">' + completion.done + " of " + completion.total + (day.minimumMode ? " minimum actions" : " daily habits") + "</p></section>";
 
-    html += '<div class="mode-toggle"><div><strong>Daily Minimum Mode</strong><p>For busy, tired, or social days. A smaller honest standard.</p></div>';
+    html += '<div class="mode-toggle card"><div><strong>Daily Minimum Mode</strong><p>For busy, tired, or social days. A smaller honest standard.</p></div>';
     html += '<label class="switch"><input type="checkbox" id="minimum-toggle"' + (day.minimumMode ? " checked" : "") + '><span></span></label></div>';
 
     if (key === today && yComp && yComp.pct < 100) {
-      html += '<p class="notice">Yesterday was incomplete. Never miss twice — today is enough.</p>';
+      html += '<p class="notice card">Yesterday was incomplete. Never miss twice — today is enough.</p>';
     }
 
     if (proposal && key === today) {
-      html += '<section class="proposal"><p class="kicker">A proposed change</p><h2>' + escapeHtml(proposal.title) + "</h2><p>" + escapeHtml(proposal.body) + "</p>";
+      html += '<section class="proposal card"><p class="kicker">A proposed change</p><h2>' + escapeHtml(proposal.title) + "</h2><p>" + escapeHtml(proposal.body) + "</p>";
       html += '<div class="actions"><button class="btn primary" type="button" data-action="approve-proposal">Approve</button>';
       html += '<button class="btn quiet" type="button" data-action="dismiss-proposal">Dismiss</button></div></section>';
     }
 
-    html += '<section class="section"><div class="section-head"><h2>' + (day.minimumMode ? "The minimum" : "Daily habits") + "</h2></div>";
+    html += '<section class="section card"><div class="section-head"><h2>' + (day.minimumMode ? "The minimum" : "Daily habits") + "</h2></div>";
     html += '<ul class="habit-list">';
     if (day.minimumMode) {
       MINIMUM_ITEMS.forEach(function (item) { html += renderMinimumRow(day, item); });
@@ -546,12 +546,12 @@
     html += "</ul></section>";
 
     if (!day.minimumMode && weeklyHabits().length) {
-      html += '<section class="week-block"><div class="section-head"><h2>This week</h2><span class="muted">Weekly, not daily</span></div><ul class="habit-list">';
+      html += '<section class="week-block card"><div class="section-head"><h2>This week</h2><span class="muted">Weekly, not daily</span></div><ul class="habit-list">';
       weeklyHabits().forEach(function (habit) { html += renderHabitRow(day, habit, key, true); });
       html += "</ul></section>";
     }
 
-    html += '<section class="section"><div class="section-head"><h2>Reflection</h2><span class="muted">Optional</span></div><div class="reflect">';
+    html += '<section class="section card"><div class="section-head"><h2>Reflection</h2><span class="muted">Optional</span></div><div class="reflect">';
     html += fieldArea("wentWell", "What went well today?", day.reflection.wentWell);
     html += fieldArea("better", "What could I have done better?", day.reflection.better);
     html += fieldArea("tomorrow", "What’s one priority for tomorrow?", day.reflection.tomorrow);
@@ -696,7 +696,7 @@
     if (!ui.weekKey) ui.weekKey = weekStartKey(ui.dateKey || localDateKey());
     if (!ui.monthKey) ui.monthKey = monthKey(ui.dateKey || localDateKey());
     var html = '<section class="hero"><p class="kicker">Review</p><h1>Look for patterns.</h1><p class="lede">The point is honesty, not a verdict.</p></section>';
-    html += '<div class="actions"><button class="chip" type="button" data-action="review-week">Weekly</button><button class="chip" type="button" data-action="review-month">Monthly</button></div>';
+    html += '<div class="review-switch"><button class="chip' + (ui.reviewTab === "week" ? " is-active" : "") + '" type="button" data-action="review-week">Weekly</button><button class="chip' + (ui.reviewTab === "month" ? " is-active" : "") + '" type="button" data-action="review-month">Monthly</button></div>';
     if (ui.reviewTab === "week") html += renderWeeklyReview();
     else html += renderMonthlyReview();
     return html;
@@ -707,7 +707,7 @@
     var end = addDays(start, 6);
     var sum = weekSummary(start);
     var ref = state.weeks[start] || { didWell: "", fellShort: "", improve: "" };
-    var html = '<section class="section"><div class="section-head"><h2>Week of ' + escapeHtml(formatShort(start)) + "</h2>";
+    var html = '<section class="section card"><div class="section-head"><h2>Week of ' + escapeHtml(formatShort(start)) + "</h2>";
     html += '<div class="actions"><button class="chip" type="button" data-action="prev-week">Previous</button><button class="chip" type="button" data-action="next-week">Next</button></div></div>';
     html += '<p class="muted">' + escapeHtml(formatShort(start)) + " – " + escapeHtml(formatShort(end)) + "</p>";
     if (!sum.recorded) html += '<p class="empty">No entries this week yet. Check in on Today, then return here on Sunday.</p>';
@@ -733,7 +733,7 @@
     var sum = monthSummary(ym);
     var monthRef = state.months[ym] || { reflection: "" };
     var delta = sum.completion - sum.previous;
-    var html = '<section class="section"><div class="section-head"><h2>' + escapeHtml(parseLocal(ym + "-01").toLocaleDateString(undefined, { month: "long", year: "numeric" })) + "</h2>";
+    var html = '<section class="section card"><div class="section-head"><h2>' + escapeHtml(parseLocal(ym + "-01").toLocaleDateString(undefined, { month: "long", year: "numeric" })) + "</h2>";
     html += '<div class="actions"><button class="chip" type="button" data-action="prev-month">Previous</button><button class="chip" type="button" data-action="next-month">Next</button></div></div>';
     html += '<div class="stat-grid">';
     html += stat("Overall consistency", sum.completion + "%");
@@ -764,8 +764,9 @@
     var readingGoal = state.goals.find(function (g) { return g.id === "g-reading"; });
     if (readingGoal) readingGoal.progress = Math.min(100, Math.round((books / 12) * 100));
     var html = '<section class="hero"><p class="kicker">My 2027 Standard</p><h1>The longer line.</h1><p class="lede">Seven objectives. Edit them, track them, add milestones.</p></section>';
+    html += '<div class="tile-grid">';
     state.goals.forEach(function (goal) {
-      html += '<article class="goal" data-goal="' + escapeHtml(goal.id) + '">';
+      html += '<article class="goal card" data-goal="' + escapeHtml(goal.id) + '">';
       html += '<div class="goal-top"><div><p class="kicker">' + escapeHtml(goal.area) + "</p><h2>" + escapeHtml(goal.objective) + "</h2></div>";
       html += '<button class="chip" type="button" data-action="edit-goal" data-id="' + escapeHtml(goal.id) + '">Edit</button></div>';
       html += '<div class="progress-block"><div class="progress-label"><span class="muted">Progress</span><strong>' + (goal.progress || 0) + "%</strong></div>";
@@ -786,7 +787,8 @@
       }
       html += "</article>";
     });
-    html += '<section class="section"><h2>Books toward 12</h2>';
+    html += "</div>";
+    html += '<section class="section card"><h2>Books toward 12</h2>';
     if (!state.books.length) html += '<p class="empty">Log a book title on Today. Finished books count toward the year.</p>';
     state.books.forEach(function (book) {
       html += '<div class="book"><div class="goal-top"><strong>' + escapeHtml(book.title) + "</strong><span class=\"muted\">" + (book.pages || 0) + " pages</span></div>";
@@ -803,7 +805,7 @@
     var innerH = h - padB - padT;
     var bw = innerW / values.length;
     var bars = values.map(function (v, i) {
-      var bh = Math.max((v / max) * innerH, v ? 3 : 3);
+      var bh = Math.max((v / max) * innerH, v ? 8 : 3);
       var x = padL + i * bw + 2;
       var y = padT + innerH - bh;
       return '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + Math.max(bw - 4, 2).toFixed(1) + '" height="' + bh.toFixed(1) + '" fill="currentColor" opacity="' + (v ? 0.92 : 0.22) + '"></rect>';
@@ -839,10 +841,11 @@
     var recorded = recordedKeys();
     var html = '<section class="hero"><p class="kicker">Statistics</p><h1>Consistency over time.</h1><p class="lede">Months matter more than a perfect streak.</p></section>';
     if (!recorded.length) html += '<p class="empty">Complete a few days and the pattern will appear here.</p>';
-    html += '<section class="section"><h2>Daily completion</h2><p class="muted">Last 30 days</p>' + svgBars(dailyVals, [formatShort(last30[0]), formatShort(last30[29])]) + "</section>";
-    html += '<section class="section"><h2>Weekly completion</h2>' + svgBars(weekVals, [formatShort(weeks[0]), formatShort(weeks[11])]) + "</section>";
-    html += '<section class="section"><h2>Monthly trend</h2>' + svgBars(monthVals, [months[0], months[5]]) + "</section>";
-    html += '<section class="section"><h2>Habit consistency</h2>';
+    html += '<div class="tile-grid">';
+    html += '<section class="section card"><h2>Daily completion</h2><p class="muted">Last 30 days</p>' + svgBars(dailyVals, [formatShort(last30[0]), formatShort(last30[29])]) + "</section>";
+    html += '<section class="section card"><h2>Weekly completion</h2>' + svgBars(weekVals, [formatShort(weeks[0]), formatShort(weeks[11])]) + "</section>";
+    html += '<section class="section card"><h2>Monthly trend</h2>' + svgBars(monthVals, [months[0], months[5]]) + "</section>";
+    html += '<section class="section card"><h2>Habit consistency</h2>';
     var windowKeys = recorded.slice(-30);
     if (!windowKeys.length) html += '<p class="empty">No habit history yet.</p>';
     activeHabits().forEach(function (h) {
@@ -851,14 +854,14 @@
     });
     html += "</section>";
     var pages = pagesInKeys(recorded);
-    html += '<section class="section"><h2>Reading</h2><div class="stat-grid">' + stat("Books finished", booksCompleted() + " / 12") + stat("Pages logged", String(pages)) + "</div></section>";
+    html += '<section class="section card"><h2>Reading</h2><div class="stat-grid">' + stat("Books finished", booksCompleted() + " / 12") + stat("Pages logged", String(pages)) + "</div></section>";
     var workouts = recorded.filter(function (k) { return state.days[k] && (isComplete(state.days[k], "strength") || isComplete(state.days[k], "fitness-prog")); }).length;
-    html += '<section class="section"><h2>Workout frequency</h2>' + stat("Sessions logged", String(workouts)) + "</section>";
-    html += '<section class="section"><h2>Annual objectives</h2>';
+    html += '<section class="section card"><h2>Workout frequency</h2>' + stat("Sessions logged", String(workouts)) + "</section>";
+    html += '<section class="section card"><h2>Annual objectives</h2>';
     state.goals.forEach(function (g) {
       html += '<div class="stat"><span class="muted">' + escapeHtml(g.area) + "</span><b>" + (g.progress || 0) + "%</b><div class=\"bar\"><span style=\"width:" + (g.progress || 0) + '%"></span></div></div>';
     });
-    html += "</section>";
+    html += "</section></div>";
     var minDays = recorded.filter(function (k) { return state.days[k].minimumMode; }).length;
     if (minDays) html += '<p class="hint">' + minDays + " recorded day" + (minDays === 1 ? "" : "s") + " used Daily Minimum Mode. Those days stay in the record as a smaller standard, not a failure.</p>";
     return html;
@@ -895,7 +898,7 @@
       }
       html += "</article>";
     });
-    html += '<section class="section"><h2>Add a habit</h2><div class="stack">';
+    html += '<section class="section card"><h2>Add a habit</h2><div class="stack">';
     html += '<label class="field">Title<input type="text" id="new-habit-title"></label>';
     html += '<label class="field">Description<textarea id="new-habit-desc"></textarea></label>';
     html += '<label class="field">Cadence<select id="new-habit-cadence"><option value="daily">Daily</option><option value="weekly">Weekly</option></select></label>';
@@ -906,7 +909,7 @@
   function renderSettings() {
     return '<section class="hero"><p class="kicker">Settings</p><h1>This device only.</h1></section>' +
       '<p><a class="chip" href="#more">Back</a></p>' +
-      '<div class="stack">' +
+      '<div class="stack card section">' +
       '<label class="field">Name<input type="text" id="set-name" value="' + escapeHtml(state.settings.name) + '"></label>' +
       '<label class="field">Programme start date<input type="date" id="set-start" value="' + escapeHtml(state.settings.startDate) + '"></label>' +
       '<label class="field">Theme<select id="set-theme"><option value="light"' + (state.settings.theme !== "dark" ? " selected" : "") + '>Light</option><option value="dark"' + (state.settings.theme === "dark" ? " selected" : "") + ">Dark</option></select></label>" +
@@ -917,7 +920,7 @@
   function renderBackup() {
     return '<section class="hero"><p class="kicker">Backup</p><h1>Keep a copy.</h1><p class="lede">Your record lives in this browser. Export a JSON file if you change phones or clear storage.</p></section>' +
       '<p><a class="chip" href="#more">Back</a></p>' +
-      '<div class="stack">' +
+      '<div class="stack card section">' +
       '<button class="btn primary" type="button" data-action="export">Export JSON</button>' +
       '<label class="field">Import JSON<input type="file" id="import-file" accept="application/json,.json"></label>' +
       '<p class="hint" id="backup-status">' + escapeHtml(ui.flash || "") + "</p>" +
