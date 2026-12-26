@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>The Personal Standard</title>
   <meta name="description" content="A private daily standard.">
-  <meta name="theme-color" content="#f3eee6">
+  <meta name="theme-color" content="#f5f5f7">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Standard">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -32,7 +32,7 @@
         }
         document.documentElement.setAttribute("data-theme", theme);
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute("content", theme === "dark" ? "#141311" : "#f3eee6");
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#000000" : "#f5f5f7");
       } catch (e) {
         document.documentElement.setAttribute("data-theme", "light");
       }
