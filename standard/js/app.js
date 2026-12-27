@@ -17,6 +17,7 @@
 
   var DEFAULT_HABITS = [
     { id: "strength", title: "Strength training", description: "Three sessions this week. Record the workout if you like.", phase: 1, cadence: "weekly", weeklyMin: 3, weeklyMax: 3, measure: "workout", active: true },
+    { id: "church", title: "Church", description: "Weekly Mass.", phase: 1, cadence: "weekly", weeklyMin: 1, weeklyMax: 1, measure: "none", active: true },
     { id: "movement", title: "Daily movement", description: "At least 20 minutes. Walking, cycling, and outdoor activity count. Aim for 3–5 days.", phase: 1, cadence: "daily", weeklyMin: 3, weeklyMax: 5, measure: "minutes", target: 20, active: true },
     { id: "reading", title: "Reading", description: "10–15 pages. Five pages is the minimum.", phase: 1, cadence: "daily", measure: "reading", target: 12, minTarget: 5, active: true },
     { id: "morning-phone", title: "Morning phone discipline", description: "No social media or YouTube for the first 30 minutes after waking.", phase: 1, cadence: "daily", measure: "none", active: true },
@@ -169,8 +170,35 @@
       goals: clone(DEFAULT_GOALS),
       books: [],
       proposals: [],
-      dismissed: {}
+      dismissed: {},
+      migrations: { weeklyChurchV1: true }
     };
+  }
+
+  function churchHabit() {
+    return DEFAULT_HABITS.find(function (habit) { return habit.id === "church"; });
+  }
+
+  function hasChurchHabit(habits) {
+    return (habits || []).some(function (habit) {
+      if (!habit) return false;
+      if (habit.id === "church") return true;
+      var title = String(habit.title || "").toLowerCase();
+      var description = String(habit.description || "").toLowerCase();
+      return title === "church" || title.indexOf("mass") !== -1 || description.indexOf("weekly mass") !== -1;
+    });
+  }
+
+  function applyWeeklyChurchMigration(out) {
+    out.migrations = out.migrations && typeof out.migrations === "object" ? out.migrations : {};
+    if (out.migrations.weeklyChurchV1) return;
+    if (!hasChurchHabit(out.habits)) {
+      var habit = clone(churchHabit());
+      var strengthAt = out.habits.findIndex(function (item) { return item && item.id === "strength"; });
+      if (strengthAt === -1) out.habits.push(habit);
+      else out.habits.splice(strengthAt + 1, 0, habit);
+    }
+    out.migrations.weeklyChurchV1 = true;
   }
 
   function migrate(data) {
@@ -187,16 +215,19 @@
       books: Array.isArray(data.books) ? data.books : [],
       proposals: Array.isArray(data.proposals) ? data.proposals : [],
       dismissed: data.dismissed && typeof data.dismissed === "object" ? data.dismissed : {},
-      lastModified: data.lastModified || ""
+      lastModified: data.lastModified || "",
+      migrations: data.migrations && typeof data.migrations === "object" ? Object.assign({}, data.migrations) : {}
     };
     if (!out.settings.name) out.settings.name = "Liam";
     if (!out.settings.startDate) out.settings.startDate = localDateKey();
     DEFAULT_HABITS.forEach(function (habit) {
+      if (habit.id === "church") return;
       if (!out.habits.some(function (h) { return h.id === habit.id; })) out.habits.push(clone(habit));
     });
     DEFAULT_GOALS.forEach(function (goal) {
       if (!out.goals.some(function (g) { return g.id === goal.id; })) out.goals.push(clone(goal));
     });
+    applyWeeklyChurchMigration(out);
     return out;
   }
 
@@ -1390,6 +1421,10 @@
     merged.goals = mergeById(older.goals, newer.goals, mergeGoal);
     merged.habits = mergeById(older.habits, newer.habits);
     merged.proposals = mergeById(older.proposals, newer.proposals);
+    merged.migrations = Object.assign({}, older.migrations || {}, newer.migrations || {});
+    if ((local.migrations && local.migrations.weeklyChurchV1) || (remote.migrations && remote.migrations.weeklyChurchV1)) {
+      merged.migrations.weeklyChurchV1 = true;
+    }
     merged.lastModified = new Date().toISOString();
     return merged;
   }
@@ -1681,7 +1716,7 @@
     render();
     initCloud();
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js?v=6", { updateViaCache: "none" }).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=7", { updateViaCache: "none" }).catch(function () {});
     }
   }
 
