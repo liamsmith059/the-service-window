@@ -22,7 +22,9 @@
     { id: "reading", title: "Reading", description: "10–15 pages. Five pages is the minimum.", phase: 1, cadence: "daily", measure: "reading", target: 12, minTarget: 5, active: true },
     { id: "morning-phone", title: "Morning phone discipline", description: "No social media or YouTube for the first 30 minutes after waking.", phase: 1, cadence: "daily", measure: "none", active: true },
     { id: "evening-phone", title: "Evening phone discipline", description: "No mindless scrolling in bed. Protect the last 30 minutes.", phase: 1, cadence: "daily", measure: "none", active: true },
+    { id: "wind-down", title: "10 PM wind-down", description: "Phone on the charger away from the bed at 10, lights out around 10:30.", phase: 1, cadence: "daily", measure: "none", active: true },
     { id: "organisation", title: "Daily organisation", description: "Make the bed, tidy the space, finish one postponed task.", phase: 1, cadence: "daily", measure: "none", active: true },
+    { id: "packed-lunch", title: "Packed lunch", description: "Pack a lunch for work.", phase: 1, cadence: "daily", schedule: "weekdays", measure: "none", active: true },
     { id: "sleep", title: "Sleep", description: "Aim for 7–9 hours. Optional duration log.", phase: 1, cadence: "daily", measure: "sleep", targetMin: 7, targetMax: 9, active: true },
     { id: "nutrition", title: "Nutrition", description: "Vegetables today. Protein with main meals.", phase: 2, cadence: "daily", measure: "none", active: false },
     { id: "finance", title: "Weekly financial review", description: "Thirty minutes on spending, savings, and investments.", phase: 2, cadence: "weekly", weeklyMin: 1, weeklyMax: 1, measure: "none", active: false },
@@ -171,7 +173,7 @@
       books: [],
       proposals: [],
       dismissed: {},
-      migrations: { weeklyChurchV1: true }
+      migrations: { weeklyChurchV1: true, leanTweaksV1: true }
     };
   }
 
@@ -201,6 +203,43 @@
     out.migrations.weeklyChurchV1 = true;
   }
 
+  function leanHabitSpecs() {
+    return DEFAULT_HABITS.filter(function (habit) {
+      return habit.id === "packed-lunch" || habit.id === "wind-down";
+    });
+  }
+
+  function similarLeanHabit(habits, spec) {
+    var needle = spec.id === "packed-lunch" ? "packed lunch" : "wind-down";
+    var alt = spec.id === "packed-lunch" ? "pack a lunch" : "wind down";
+    return (habits || []).some(function (habit) {
+      if (!habit) return false;
+      if (habit.id === spec.id) return true;
+      var title = String(habit.title || "").toLowerCase();
+      var description = String(habit.description || "").toLowerCase();
+      return title.indexOf(needle) !== -1 || title.indexOf(alt) !== -1 || description.indexOf(needle) !== -1 || description.indexOf(alt) !== -1;
+    });
+  }
+
+  function applyLeanTweaksMigration(out) {
+    out.migrations = out.migrations && typeof out.migrations === "object" ? out.migrations : {};
+    if (out.migrations.leanTweaksV1) return;
+    leanHabitSpecs().forEach(function (spec) {
+      if (similarLeanHabit(out.habits, spec)) return;
+      var habit = clone(spec);
+      if (spec.id === "wind-down") {
+        var eveningAt = out.habits.findIndex(function (item) { return item && item.id === "evening-phone"; });
+        if (eveningAt === -1) out.habits.push(habit);
+        else out.habits.splice(eveningAt + 1, 0, habit);
+      } else {
+        var orgAt = out.habits.findIndex(function (item) { return item && item.id === "organisation"; });
+        if (orgAt === -1) out.habits.push(habit);
+        else out.habits.splice(orgAt + 1, 0, habit);
+      }
+    });
+    out.migrations.leanTweaksV1 = true;
+  }
+
   function migrate(data) {
     if (!data || typeof data !== "object") return defaultState();
     var base = defaultState();
@@ -221,13 +260,14 @@
     if (!out.settings.name) out.settings.name = "Liam";
     if (!out.settings.startDate) out.settings.startDate = localDateKey();
     DEFAULT_HABITS.forEach(function (habit) {
-      if (habit.id === "church") return;
+      if (habit.id === "church" || habit.id === "packed-lunch" || habit.id === "wind-down") return;
       if (!out.habits.some(function (h) { return h.id === habit.id; })) out.habits.push(clone(habit));
     });
     DEFAULT_GOALS.forEach(function (goal) {
       if (!out.goals.some(function (g) { return g.id === goal.id; })) out.goals.push(clone(goal));
     });
     applyWeeklyChurchMigration(out);
+    applyLeanTweaksMigration(out);
     return out;
   }
 
@@ -283,8 +323,22 @@
     return state.habits.filter(function (h) { return h.active && !h.archived; });
   }
 
-  function dailyHabits() {
-    return activeHabits().filter(function (h) { return h.cadence !== "weekly"; });
+  function isWeekday(key) {
+    var day = parseLocal(key).getDay();
+    return day >= 1 && day <= 5;
+  }
+
+  function habitAppliesOn(habit, key) {
+    if (!habit) return false;
+    if (habit.schedule === "weekdays" || habit.id === "packed-lunch") return isWeekday(key);
+    return true;
+  }
+
+  function dailyHabits(key) {
+    return activeHabits().filter(function (h) {
+      if (h.cadence === "weekly") return false;
+      return key ? habitAppliesOn(h, key) : true;
+    });
   }
 
   function weeklyHabits() {
@@ -310,14 +364,14 @@
   function dayCompletion(key) {
     var day = state.days[key];
     if (!day) {
-      var pending = dailyHabits().length;
+      var pending = dailyHabits(key).length;
       return { done: 0, total: pending, pct: 0, minimum: false };
     }
     if (day.minimumMode) {
       var doneMin = MINIMUM_ITEMS.filter(function (item) { return day.minimum && day.minimum[item.id]; }).length;
       return { done: doneMin, total: MINIMUM_ITEMS.length, pct: Math.round((doneMin / MINIMUM_ITEMS.length) * 100), minimum: true };
     }
-    var habits = dailyHabits();
+    var habits = dailyHabits(key);
     var done = habits.filter(function (h) { return isComplete(day, h.id); }).length;
     var total = habits.length;
     return { done: done, total: total, pct: total ? Math.round((done / total) * 100) : 0, minimum: false };
@@ -344,6 +398,7 @@
     keys.forEach(function (key) {
       var day = state.days[key];
       if (!day) return;
+      if (!habitAppliesOn(habit, key)) return;
       considered += 1;
       if (day.minimumMode && habit.cadence !== "weekly") {
         var mapped = MINIMUM_ITEMS.find(function (item) { return item.mapsTo === habitId; });
@@ -386,8 +441,16 @@
     return keys;
   }
 
+  function progressionUnlocked(key) {
+    return programmeDay(key || localDateKey()) >= 30;
+  }
+
   function pendingProposal() {
-    return state.proposals.find(function (p) { return p.status === "pending"; });
+    return state.proposals.find(function (p) {
+      if (!p || p.status !== "pending") return false;
+      if (!progressionUnlocked() && p.type === "introduce") return false;
+      return true;
+    });
   }
 
   function alreadyHandled(id) {
@@ -410,7 +473,7 @@
       return true;
     }
 
-    if (dayNum >= 31) {
+    if (progressionUnlocked() && dayNum >= 31) {
       var next2 = PHASE2_ORDER.find(function (id) {
         var h = habitById(id);
         return h && !h.active;
@@ -430,7 +493,7 @@
       }
     }
 
-    if (dayNum >= 61) {
+    if (progressionUnlocked() && dayNum >= 61) {
       var next3 = PHASE3_ORDER.find(function (id) {
         var h = habitById(id);
         return h && !h.active;
@@ -562,13 +625,14 @@
     var html = "";
 
     html += '<section class="hero">';
-    html += '<p class="kicker">Today</p>';
-    html += "<h1>" + escapeHtml(greetingFor(state.settings.name)) + "</h1>";
-    html += '<p class="lede">' + escapeHtml(formatLong(key)) + "</p>";
+    html += '<p class="kicker">' + (key === yesterday ? "Yesterday" : key === today ? "Today" : "Day log") + "</p>";
+    html += "<h1>" + escapeHtml(key === today ? greetingFor(state.settings.name) : formatLong(key)) + "</h1>";
+    html += '<p class="lede">' + (key === today ? escapeHtml(formatLong(key)) : "Editing " + escapeHtml(formatLong(key))) + "</p>";
     html += '<div class="meta-row">';
     html += "<span>" + (dayNum > 0 ? "Day " + dayNum + " of " + PROGRAMME_DAYS : "Programme begins " + escapeHtml(formatShort(state.settings.startDate))) + "</span>";
     html += "<span>Phase " + phase + "</span>";
     if (day.minimumMode) html += "<span>Daily minimum</span>";
+    if (key !== today) html += "<span>Editing " + escapeHtml(formatShort(key)) + "</span>";
     html += "</div>";
     html += '<div class="date-switch">';
     html += '<button class="chip" type="button" data-action="prev-day">Previous</button>';
@@ -577,6 +641,13 @@
     html += '<button class="chip" type="button" data-action="next-day">Next</button>';
     html += '<input type="date" id="date-pick" value="' + escapeHtml(key) + '" aria-label="Choose a date">';
     html += "</div></section>";
+
+    if (key === today) {
+      html += '<button class="btn primary log-yesterday" type="button" data-action="log-yesterday">Log yesterday</button>';
+    } else if (key === yesterday) {
+      html += '<section class="day-banner card"><div><strong>Editing yesterday</strong><p>' + escapeHtml(formatLong(yesterday)) + ". Tick last night’s habits, then jump back to Today.</p></div>";
+      html += '<button class="btn primary" type="button" data-action="goto-today">Back to Today</button></section>';
+    }
 
     html += '<section class="progress-block card"><div class="progress-label"><span class="muted">Daily completion</span><strong>' + completion.pct + "%</strong></div>";
     html += '<div class="bar" aria-hidden="true"><span style="width:' + completion.pct + '%"></span></div>';
@@ -600,7 +671,7 @@
     if (day.minimumMode) {
       MINIMUM_ITEMS.forEach(function (item) { html += renderMinimumRow(day, item); });
     } else {
-      dailyHabits().forEach(function (habit) { html += renderHabitRow(day, habit, key); });
+      dailyHabits(key).forEach(function (habit) { html += renderHabitRow(day, habit, key); });
     }
     html += "</ul></section>";
 
@@ -611,9 +682,9 @@
     }
 
     html += '<section class="section card"><div class="section-head"><h2>Reflection</h2><span class="muted">Optional</span></div><div class="reflect">';
-    html += fieldArea("wentWell", "What went well today?", day.reflection.wentWell);
-    html += fieldArea("better", "What could I have done better?", day.reflection.better);
-    html += fieldArea("tomorrow", "What’s one priority for tomorrow?", day.reflection.tomorrow);
+    if (key < today && day.reflection.wentWell) html += '<p class="saved-note"><span class="muted">What went well</span>' + escapeHtml(day.reflection.wentWell) + "</p>";
+    if (key < today && day.reflection.better) html += '<p class="saved-note"><span class="muted">What could have been better</span>' + escapeHtml(day.reflection.better) + "</p>";
+    html += fieldArea("tomorrow", "One priority for tomorrow.", day.reflection.tomorrow);
     html += "</div></section>";
     return html;
   }
@@ -754,10 +825,14 @@
   function renderReview() {
     if (!ui.weekKey) ui.weekKey = weekStartKey(ui.dateKey || localDateKey());
     if (!ui.monthKey) ui.monthKey = monthKey(ui.dateKey || localDateKey());
+    var showMonthly = progressionUnlocked();
+    if (!showMonthly) ui.reviewTab = "week";
     var html = '<section class="hero"><p class="kicker">Review</p><h1>Look for patterns.</h1><p class="lede">The point is honesty, not a verdict.</p></section>';
-    html += '<div class="review-switch"><button class="chip' + (ui.reviewTab === "week" ? " is-active" : "") + '" type="button" data-action="review-week">Weekly</button><button class="chip' + (ui.reviewTab === "month" ? " is-active" : "") + '" type="button" data-action="review-month">Monthly</button></div>';
-    if (ui.reviewTab === "week") html += renderWeeklyReview();
-    else html += renderMonthlyReview();
+    if (showMonthly) {
+      html += '<div class="review-switch"><button class="chip' + (ui.reviewTab === "week" ? " is-active" : "") + '" type="button" data-action="review-week">Weekly</button><button class="chip' + (ui.reviewTab === "month" ? " is-active" : "") + '" type="button" data-action="review-month">Monthly</button></div>';
+    }
+    if (showMonthly && ui.reviewTab === "month") html += renderMonthlyReview();
+    else html += renderWeeklyReview();
     return html;
   }
 
@@ -1041,9 +1116,13 @@
   function renderHabitsAdmin() {
     var html = '<section class="hero"><p class="kicker">Habits</p><h1>The working list.</h1><p class="lede">Phase habits stay dormant until you approve them. Custom habits can start today.</p></section>';
     html += '<p><a class="chip" href="#more">Back</a></p>';
-    state.habits.filter(function (h) { return !h.archived; }).forEach(function (habit) {
+    state.habits.filter(function (h) {
+      if (h.archived) return false;
+      if (!progressionUnlocked() && h.phase >= 2) return false;
+      return true;
+    }).forEach(function (habit) {
       html += '<article class="habit-admin"><div class="admin-top"><div><strong>' + escapeHtml(habit.title) + "</strong><p class=\"muted\">" +
-        (habit.phase ? "Phase " + habit.phase : "Custom") + " · " + (habit.cadence === "weekly" ? "Weekly" : "Daily") +
+        (habit.phase ? "Phase " + habit.phase : "Custom") + " · " + (habit.schedule === "weekdays" ? "Weekdays" : habit.cadence === "weekly" ? "Weekly" : "Daily") +
         (habit.active ? " · Active" : " · Waiting") + "</p></div>";
       html += '<button class="chip" type="button" data-action="edit-habit" data-id="' + escapeHtml(habit.id) + '">Edit</button></div>';
       html += '<p class="muted">' + escapeHtml(habit.description) + "</p>";
@@ -1222,7 +1301,7 @@
     else if (action === "sync-now") { pullAndMergeCloud(); }
     else if (action === "prev-day") { ui.dateKey = addDays(ui.dateKey, -1); render(); }
     else if (action === "next-day") { ui.dateKey = addDays(ui.dateKey, 1); render(); }
-    else if (action === "yesterday") { ui.dateKey = addDays(localDateKey(), -1); render(); }
+    else if (action === "yesterday" || action === "log-yesterday") { ui.dateKey = addDays(localDateKey(), -1); render(); }
     else if (action === "goto-today") { ui.dateKey = localDateKey(); render(); }
     else if (action === "toggle-habit") {
       day.completions[id] = !day.completions[id];
@@ -1424,6 +1503,9 @@
     merged.migrations = Object.assign({}, older.migrations || {}, newer.migrations || {});
     if ((local.migrations && local.migrations.weeklyChurchV1) || (remote.migrations && remote.migrations.weeklyChurchV1)) {
       merged.migrations.weeklyChurchV1 = true;
+    }
+    if ((local.migrations && local.migrations.leanTweaksV1) || (remote.migrations && remote.migrations.leanTweaksV1)) {
+      merged.migrations.leanTweaksV1 = true;
     }
     merged.lastModified = new Date().toISOString();
     return merged;
@@ -1716,7 +1798,7 @@
     render();
     initCloud();
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js?v=7", { updateViaCache: "none" }).catch(function () {});
+      navigator.serviceWorker.register("sw.js?v=8", { updateViaCache: "none" }).catch(function () {});
     }
   }
 
