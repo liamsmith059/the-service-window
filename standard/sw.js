@@ -1,9 +1,9 @@
-const CACHE = "personal-standard-v7";
+const CACHE = "personal-standard-v8";
 const ASSETS = [
   "./",
   "./index.html",
-  "./css/app.css?v=3",
-  "./js/app.js?v=4",
+  "./css/app.css?v=5",
+  "./js/app.js?v=5",
   "./manifest.webmanifest",
   "./apple-touch-icon.png?v=2",
   "./icons/icon-192.png?v=2",

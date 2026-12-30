@@ -569,6 +569,31 @@ h3 { font-size: 1.05rem; }
 .switch input:checked + span::after { transform: translateX(20px); }
 .switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+.log-yesterday {
+  width: 100%;
+  margin: 0 0 14px;
+}
+
+.day-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+
+.day-banner p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.saved-note {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+
 .notice { color: var(--muted); }
 .proposal p { margin: 8px 0 14px; color: var(--muted); }
 
